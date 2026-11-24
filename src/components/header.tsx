@@ -13,7 +13,7 @@ export function Header() {
         </Link>
         <span className="hidden text-sm font-medium text-zinc-300 lg:block">Guia de progresso · GTA VI para PS5</span>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-violet-300/25 bg-violet-300/10 px-2.5 py-1 text-sm font-medium text-violet-200">Alpha demonstrativa</span>
+          <span className="rounded-full border border-violet-300/25 bg-violet-300/10 px-2.5 py-1 text-sm font-medium text-violet-200">Alpha</span>
           <SpoilerControl />
         </div>
       </div>

@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type Context, type ReactNode } from "react";
+import { findMission } from "@/missions/catalog";
 import { findEntry } from "./catalog";
-import { activityLimit, initialProgress, readProgress, resetProgressState, saveProgress, type ProgressState } from "./storage";
+import { activityLimit, initialProgress, missionStorageKey, readProgress, resetProgressState, saveProgress, storageKey, type ProgressState } from "./storage";
 
 interface ProgressContextValue extends ProgressState {
   ready: boolean;
@@ -13,7 +14,17 @@ interface ProgressContextValue extends ProgressState {
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
 
-export function ProgressProvider({ children }: { children: ReactNode }) {
+const MissionProgressContext = createContext<ProgressContextValue | null>(null);
+const acceptsDemo = (id: string) => findEntry(id) !== undefined;
+const acceptsMission = (id: string) => findMission(id) !== undefined;
+
+function ProgressScope({ children, context, storage, acceptsId }: {
+  children: ReactNode;
+  context: Context<ProgressContextValue | null>;
+  storage: string;
+  acceptsId: (id: string) => boolean;
+}) {
+  const Provider = context.Provider;
   const [progress, setProgress] = useState<ProgressState | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const hasChanged = useRef(false);
@@ -23,24 +34,24 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
     // Restaura após a hidratação, mantendo o primeiro HTML igual no servidor e no navegador.
     queueMicrotask(() => {
-      if (!cancelled) setProgress(readProgress());
+      if (!cancelled) setProgress(readProgress(storage, acceptsId));
     });
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [storage, acceptsId]);
 
   useEffect(() => {
     if (progress === null || !hasChanged.current) return;
 
-    const failed = !saveProgress(progress);
+    const failed = !saveProgress(progress, storage);
     // O aviso acompanha o resultado do armazenamento, sem modificar o progresso.
     queueMicrotask(() => setSaveFailed(failed));
-  }, [progress]);
+  }, [progress, storage]);
 
   function setEntryCompleted(id: string, completed: boolean) {
-    if (!findEntry(id)) return;
+    if (!acceptsId(id)) return;
 
     hasChanged.current = true;
     setProgress((current) => {
@@ -67,7 +78,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <ProgressContext.Provider value={{
+    <Provider value={{
       ...(progress ?? initialProgress),
       ready: progress !== null,
       setEntryCompleted,
@@ -80,12 +91,28 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         </p>
       )}
       {children}
-    </ProgressContext.Provider>
+    </Provider>
   );
 }
 
 export function useProgress() {
   const context = useContext(ProgressContext);
   if (!context) throw new Error("useProgress deve ser usado dentro de ProgressProvider.");
+  return context;
+}
+
+export function ProgressProvider({ children }: { children: ReactNode }) {
+  return (
+    <ProgressScope context={ProgressContext} storage={storageKey} acceptsId={acceptsDemo}>
+      <ProgressScope context={MissionProgressContext} storage={missionStorageKey} acceptsId={acceptsMission}>
+        {children}
+      </ProgressScope>
+    </ProgressScope>
+  );
+}
+
+export function useMissionProgress() {
+  const context = useContext(MissionProgressContext);
+  if (!context) throw new Error("useMissionProgress deve ser usado dentro de ProgressProvider.");
   return context;
 }

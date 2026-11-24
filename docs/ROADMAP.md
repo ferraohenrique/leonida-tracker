@@ -12,7 +12,14 @@ Cada etapa começa com autorização do responsável pelo projeto. A sequência 
 | 006 — Guias e conteúdos perdíveis | Estruturar guias de missões, campanha, perdíveis, platina e requisitos de 100% com exemplos identificados. Incorporar conteúdo real quando houver informações oficiais suficientes para verificá-lo. |
 | 007 — Mapa interativo e filtros | Integrar Leaflet com base cartográfica própria ou autorizada. Vincular pontos às entradas, testar filtros e conferir a navegação por toque e teclado. |
 | 008 — Alpha demonstrativa | Validar os fluxos do PRD com dados fictícios, revisar a interface e preparar a hospedagem. A publicação depende de autorização. |
-| 009 — Contas e administração | Introduzir PostgreSQL e Supabase para autenticação e persistência remota. Planejar a importação do progresso local, validar o acesso aos dados de cada conta e adicionar o painel administrativo. |
+| 009 — Missões reais e campanha | Cadastrar missões verificadas, agrupar pelos cinco capítulos e acompanhar a cobertura e o progresso parcial. |
+| 010 — Troféus, platina, perdíveis e 100% | Verificar e incorporar os requisitos reais. |
+| 011 — Mapa real e pontos de interesse | Integrar base autorizada e pontos verificados. |
+| 012 — Refinamento visual | Revisar a interface com os dados reais. |
+| 013 — PostgreSQL e Supabase | Preparar o banco e a migração dos dados. |
+| 014 — Autenticação e sincronização | Vincular o progresso a contas e sincronizar dispositivos. |
+| 015 — Painel administrativo | Criar fluxos administrativos para o catálogo. |
+| 016 — Validação final e publicação | Validar o MVP com a base real e publicar somente após autorização. |
 
 ## Condições para o MVP publicável
 

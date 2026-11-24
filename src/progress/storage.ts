@@ -1,6 +1,7 @@
 import { findEntry } from "./catalog";
 
 export const storageKey = "leonida-tracker:progress";
+export const missionStorageKey = "leonida-tracker:mission-progress";
 export const activityLimit = 8;
 
 interface Activity {
@@ -28,15 +29,18 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isKnownId(value: unknown): value is string {
-  return typeof value === "string" && findEntry(value) !== undefined;
-}
+export function parseProgress(
+  raw: string | null,
+  acceptsId: (id: string) => boolean = (id) => findEntry(id) !== undefined,
+): ProgressState {
+  function isKnownId(value: unknown): value is string {
+    return typeof value === "string" && acceptsId(value);
+  }
 
-function isActivity(value: unknown): value is Activity {
-  return isObject(value) && isKnownId(value.entryId) && typeof value.completed === "boolean";
-}
+  function isActivity(value: unknown): value is Activity {
+    return isObject(value) && isKnownId(value.entryId) && typeof value.completed === "boolean";
+  }
 
-export function parseProgress(raw: string | null): ProgressState {
   if (raw === null) return initialProgress;
 
   try {
@@ -58,17 +62,17 @@ export function parseProgress(raw: string | null): ProgressState {
   }
 }
 
-export function readProgress(): ProgressState {
+export function readProgress(key = storageKey, acceptsId?: (id: string) => boolean): ProgressState {
   try {
-    return parseProgress(localStorage.getItem(storageKey));
+    return parseProgress(localStorage.getItem(key), acceptsId);
   } catch {
     return initialProgress;
   }
 }
 
-export function saveProgress(progress: ProgressState): boolean {
+export function saveProgress(progress: ProgressState, key = storageKey): boolean {
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ version: 1, ...progress }));
+    localStorage.setItem(key, JSON.stringify({ version: 1, ...progress }));
     return true;
   } catch {
     return false;

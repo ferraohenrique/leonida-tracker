@@ -30,25 +30,26 @@ O Leonida Tracker é um projeto de aprendizado e portfólio para criar uma plata
 
 ## Estado atual
 
-A **Alpha demonstrativa** valida os fluxos do projeto com dados fictícios. Ela inclui o reinício confirmado do progresso e uma suíte de testes. O MVP publicável depende do catálogo verificado, dos requisitos reais de progresso e de uma base cartográfica correspondente e autorizada.
+A **Alpha** combina o catálogo demonstrativo original com uma seleção verificada de missões de GTA VI. Em **Missões** e **Guia da campanha**, acompanhe as entradas reais agrupadas pelos cinco capítulos. O indicador real usa somente as principais cadastradas e apresenta uma contagem parcial. Platina, conclusão de 100%, colecionáveis e mapa continuam demonstrativos. O MVP publicável depende do catálogo verificado, dos requisitos reais de progresso e de uma base cartográfica correspondente e autorizada.
 
 
-A Etapa 005 conecta o dashboard a um catálogo fictício. Use **Missões**, **Guia da campanha**, **Guia de platina** e **Conclusão 100%** para marcar entradas e conferir o resultado nas barras e nas atividades recentes. Os percentuais exibidos usam apenas esse catálogo demonstrativo.
+A Etapa 005 conecta o dashboard a um catálogo fictício. Use **Missões**, **Guia da campanha**, **Guia de platina** e **Conclusão 100%** para marcar entradas e conferir o resultado nas barras e nas atividades recentes. Os percentuais demonstrativos usam esse catálogo. Nas rotas de missões e campanha, abra **Guia e checklist demonstrativos** para acessar as marcações anteriores.
 
 A Etapa 006 acrescenta guias demonstrativos para missões, campanha, perdíveis, platina e 100%. Cada nota fictícia é identificada na interface. O modelo exige uma referência para futuras notas verificadas. As notas são independentes das marcações do checklist e a cobertura real depende de informações oficiais suficientes.
 
 A Etapa 007 acrescenta um mapa interativo com base SVG fictícia, filtros e uma lista acessível de pontos. O mapa compartilha as marcações com o dashboard e os checklists.
 
-Em **Visão geral**, escolha **Reiniciar progresso** e confirme para apagar as marcações e o histórico local do aplicativo. A preferência de spoilers é preservada.
+Em **Visão geral**, escolha **Reiniciar progresso** e confirme para apagar as marcações e o histórico do catálogo demonstrativo. A preferência de spoilers é preservada.
 
 O botão de spoilers no cabeçalho começa com os detalhes ocultos. A preferência altera o que aparece na interface. Os textos do catálogo continuam disponíveis no código recebido pelo navegador.
 
-O navegador guarda os IDs concluídos, a preferência de spoilers e até oito ações recentes na chave `leonida-tracker:progress`, no formato versão 1. Reabra o mesmo endereço no mesmo perfil do navegador para retomar as marcações. Se o navegador bloquear o armazenamento, a interface continua funcionando durante a sessão atual e avisa se uma gravação falhar.
+O navegador guarda os IDs concluídos, a preferência de spoilers e até oito ações recentes na chave `leonida-tracker:progress`, no formato versão 1. Reabra o mesmo endereço no mesmo perfil do navegador para retomar as marcações. As missões reais usam a chave independente `leonida-tracker:mission-progress`, também na versão 1. Os IDs estáveis podem ser usados futuramente como chaves do catálogo e referências das marcações no PostgreSQL. Se o navegador bloquear o armazenamento, a interface continua funcionando durante a sessão atual e avisa se uma gravação falhar.
 
 - [Instruções para agentes](AGENTS.md)
 - [Requisitos do produto](docs/PRD.md)
 - [Roteiro de desenvolvimento](docs/ROADMAP.md)
 - [Validação dos requisitos e testes](docs/VALIDATION.md)
+- [Fontes, divergências e cobertura das missões](docs/SOURCES.md)
 
 ## Executar localmente
 

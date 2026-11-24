@@ -2,14 +2,18 @@
 
 import { Clock3 } from "lucide-react";
 import { displayEntry, findEntry } from "@/progress/catalog";
-import { useProgress } from "@/progress/progress-context";
+import { findMission, missionTitle } from "@/missions/catalog";
+import { useMissionProgress, useProgress } from "@/progress/progress-context";
 
-export function RecentActivities() {
-  const { activities, showSpoilers, ready } = useProgress();
+export function RecentActivities({ real = false }: { real?: boolean }) {
+  const demo = useProgress();
+  const actual = useMissionProgress();
+  const { activities, ready } = real ? actual : demo;
+  const headingId = real ? "mission-activity-title" : "activity-title";
 
   return (
-    <section className="panel p-5" aria-labelledby="activity-title" aria-busy={!ready}>
-      <h2 id="activity-title" className="text-xl font-bold">Atividades recentes</h2>
+    <section className="panel p-5" aria-labelledby={headingId} aria-busy={!ready}>
+      <h2 id={headingId} className="text-xl font-bold">{real ? "Atividades recentes de missões reais" : "Atividades recentes"}</h2>
       {!ready || activities.length === 0 ? (
         <div className="mt-4 rounded-xl border border-dashed border-white/15 px-4 py-6 text-center">
           <Clock3 className="mx-auto mb-3 text-violet-300" aria-hidden="true" />
@@ -18,13 +22,14 @@ export function RecentActivities() {
         </div>
       ) : (
         <>
-          <p className="mt-1 text-sm text-zinc-400">Ações no catálogo demonstrativo.</p>
+          <p className="mt-1 text-sm text-zinc-400">{real ? "Ações no catálogo de missões reais." : "Ações no catálogo demonstrativo."}</p>
           <ol className="mt-3 divide-y divide-white/10">
             {activities.map(({ entryId, completed }, index) => {
-              const entry = findEntry(entryId);
-              if (!entry) return null;
-
-              const { title } = displayEntry(entry, showSpoilers);
+              const mission = real ? findMission(entryId) : undefined;
+              const entry = real ? undefined : findEntry(entryId);
+              const title = mission ? missionTitle(mission, demo.showSpoilers)
+                : entry ? displayEntry(entry, demo.showSpoilers).title : undefined;
+              if (!title) return null;
 
               return (
                 <li key={`${entryId}-${index}`} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 py-2.5 text-sm">

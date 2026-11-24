@@ -27,7 +27,7 @@ export function ResetProgress() {
         className="panel inset-0 m-auto w-[calc(100%-2rem)] max-w-md p-5 text-zinc-100 backdrop:bg-black/70 sm:p-6">
         <h2 id="reset-title" className="text-xl font-bold">Reiniciar progresso demonstrativo?</h2>
         <p id="reset-description" className="mt-3 text-sm leading-relaxed text-zinc-300">
-          As marcações e o histórico recente deste navegador serão apagados. Sua preferência de spoilers será preservada.
+          As marcações e o histórico do catálogo demonstrativo serão apagados. Sua preferência de spoilers será preservada.
         </p>
         <form method="dialog" className="mt-5 flex flex-wrap justify-end gap-2">
           <button type="submit" autoFocus className="min-h-11 cursor-pointer rounded-lg border border-white/20 px-3 text-sm hover:bg-white/10">

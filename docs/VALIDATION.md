@@ -1,6 +1,6 @@
 # Validação da Alpha demonstrativa
 
-A Alpha usa dados fictícios, uma base cartográfica original e percentuais demonstrativos. O estado abaixo considera os critérios do [PRD](PRD.md). A validação dos fluxos de software e a cobertura dos dados do jogo têm condições de aceite distintas.
+A Alpha combina missões reais com cobertura parcial e dados fictícios identificados, base cartográfica original e percentuais demonstrativos. O estado abaixo considera os critérios do [PRD](PRD.md). A validação dos fluxos de software e a cobertura dos dados do jogo têm condições de aceite distintas.
 
 ## Primeira versão de desenvolvimento
 
@@ -16,7 +16,7 @@ A Alpha usa dados fictícios, uma base cartográfica original e percentuais demo
 
 | Requisito | Classificação | Pendência |
 | --- | --- | --- |
-| Campanha real | Dependente de informações verificadas | Confirmar a estrutura da campanha e os marcos que entram no cálculo. |
+| Campanha real | Implementado parcialmente | Os cinco capítulos têm entradas verificadas. A contagem parcial usa só as principais cadastradas. O percentual completo depende da cobertura restante. |
 | Platina real | Dependente de informações verificadas | Confirmar a lista de troféus do PS5 e os requisitos da platina. |
 | 100% real | Dependente de informações verificadas | Confirmar a base completa e as regras de conclusão dentro do jogo. |
 
@@ -25,12 +25,12 @@ A Alpha usa dados fictícios, uma base cartográfica original e percentuais demo
 | Requisito | Classificação | Evidência ou pendência |
 | --- | --- | --- |
 | Mapa interativo e filtros | Implementado e validado | Zoom, arraste, seleção e filtros sobre base fictícia original. A cobertura de Leonida depende de uma base autorizada e de pontos verificados. |
-| Missões principais e secundárias | Implementado parcialmente | Lista e acompanhamento funcionam com exemplos. Falta incorporar missões verificadas. |
-| Guia da campanha | Dependente de informações verificadas | A estrutura recebe etapas. A ordem e a divisão reais da campanha ainda precisam ser confirmadas. |
+| Missões principais e secundárias | Implementado parcialmente | Lista e acompanhamento funcionam com 14 entradas verificadas. As demais missões ainda precisam ser confirmadas e cadastradas. |
+| Guia da campanha | Implementado parcialmente | Cinco capítulos com contagem local de concluídas e pendentes. A cobertura e os desbloqueios ainda são parciais. |
 | Conteúdos perdíveis | Dependente de informações verificadas | Há exemplo com prazo e controle de spoilers. Faltam confirmação dos itens, condições e impactos reais. |
 | Guia de platina | Implementado parcialmente | Guia e checklist demonstrativos. Faltam os troféus e requisitos verificados. |
 | Acompanhamento de 100% | Implementado parcialmente | Checklist e indicador demonstrativos. Faltam requisitos reais e uma base de cálculo completa. |
-| Fontes, autorização e identificadores do catálogo real | Dependente de informações verificadas | O modelo admite referências e a Alpha usa IDs estáveis. O catálogo real precisa de fontes e de autorização para seus recursos externos. |
+| Fontes, autorização e identificadores do catálogo real | Dependente de informações verificadas | As missões cadastradas têm fontes e IDs independentes. As expansões e a base cartográfica real ainda precisam de verificação e autorização para seus recursos. |
 | Autenticação, sincronização, banco e administração | Não implementado | Recursos posteriores ao MVP. |
 
 ## Auditoria e preparação
@@ -57,3 +57,9 @@ A Alpha usa dados fictícios, uma base cartográfica original e percentuais demo
 | Dependências e credenciais | `npm audit` reportou zero vulnerabilidades conhecidas. A busca por padrões comuns de credenciais e arquivos de chave ou ambiente rastreados não encontrou ocorrências. |
 
 A suíte unitária está versionada. O teste de navegador foi executado com Playwright temporário, sem dependência de navegador no projeto. A validação móvel foi emulada. Não houve teste com leitor de tela, aparelho físico ou infraestrutura da Vercel.
+
+## Validação da Etapa 009
+
+- `npm test` passou com 18 testes, incluindo unicidade dos IDs, integridade de fontes e pré-requisitos, distribuição por capítulo, independência do mapa fictício, cálculo parcial e busca com spoilers ocultos.
+- No Chromium, a 1440, 390 e 320 px, foram validados capítulos, busca, filtros combinados, detalhes, links, ocultação no histórico, restauração após recarga e recuperação do checklist demonstrativo anterior. Ao concluir uma principal e uma opcional, o dashboard mostrou 1 de 11 principais cadastradas. As duas marcações novas ficaram na chave real e o progresso demonstrativo permaneceu intacto.
+- Lint e build passaram. As sete rotas responderam HTTP 200 no servidor local. A verificação de navegador foi emulada, sem aparelho físico.

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { DashboardProgress } from "@/components/dashboard-progress";
 import { navigation } from "@/components/navigation";
+import { RealCampaignProgress } from "@/components/real-campaign-progress";
 import { RecentActivities } from "@/components/recent-activities";
 
 const shortcuts = navigation.filter(({ href }) => href !== "/");
@@ -18,6 +19,7 @@ export default function Home() {
         </p>
       </section>
 
+      <RealCampaignProgress />
       <DashboardProgress />
 
       <div className="grid gap-5 xl:grid-cols-[3fr_2fr]">
@@ -33,7 +35,10 @@ export default function Home() {
           </div>
         </section>
 
-        <RecentActivities />
+        <div className="space-y-5">
+          <RecentActivities real />
+          <RecentActivities />
+        </div>
       </div>
     </div>
   );

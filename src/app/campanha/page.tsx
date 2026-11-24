@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MissionList } from "@/components/mission-list";
 import { Checklist } from "@/components/checklist";
 import { catalog } from "@/progress/catalog";
 import { GuideSection } from "@/components/guide-section";
@@ -16,9 +17,12 @@ export default function Page() {
         title="Guia da campanha"
         description="Veja como as missões podem ser organizadas em etapas da campanha."
       />
-      <p className="mt-4 text-sm text-violet-300">Guia demonstrativo · Todos os exemplos são fictícios.</p>
-      {campaign.map(({ id, title, notes }) => <GuideSection key={id} title={title} notes={notes} />)}
-      <Checklist entries={entries} />
+      <MissionList />
+      <details className="mt-8">
+        <summary className="cursor-pointer rounded-lg p-2 text-sm font-semibold text-violet-200">Guia e checklist demonstrativos</summary>
+        {campaign.map(({ id, title, notes }) => <GuideSection key={id} title={title} notes={notes} />)}
+        <Checklist entries={entries} />
+      </details>
     </>
   );
 }

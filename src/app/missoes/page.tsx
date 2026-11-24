@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MissionList } from "@/components/mission-list";
 import { Checklist } from "@/components/checklist";
 import { catalog } from "@/progress/catalog";
 import { GuideSection } from "@/components/guide-section";
@@ -16,10 +17,13 @@ export default function Page() {
         title="Missões"
         description="Experimente o acompanhamento de missões principais e secundárias."
       />
-      <p className="mt-4 text-sm text-violet-300">Guia demonstrativo · Todos os exemplos são fictícios.</p>
-      <GuideSection title="Missões principais" notes={mainMissions} />
-      <GuideSection title="Missões secundárias" notes={sideMissions} />
-      <Checklist entries={entries} />
+      <MissionList filters />
+      <details className="mt-8">
+        <summary className="cursor-pointer rounded-lg p-2 text-sm font-semibold text-violet-200">Guia e checklist demonstrativos</summary>
+        <GuideSection title="Missões principais" notes={mainMissions} />
+        <GuideSection title="Missões secundárias" notes={sideMissions} />
+        <Checklist entries={entries} />
+      </details>
     </>
   );
 }
