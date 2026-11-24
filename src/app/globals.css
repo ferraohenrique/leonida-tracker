@@ -84,3 +84,65 @@ body {
 .progress-bar::-moz-progress-bar {
   background: currentColor;
 }
+
+.leaflet-container.tracker-map {
+  background: #111d29;
+  font: inherit;
+}
+
+.pin-pink { --pin-color: #f9a8d4; }
+.pin-violet { --pin-color: #c4b5fd; }
+.pin-orange { --pin-color: #fdba74; }
+.pin-teal { --pin-color: #99f6e4; }
+
+.tracker-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--pin-color);
+}
+
+.tracker-pin {
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--pin-color);
+  border-radius: 999px;
+  background: #171827;
+  color: var(--pin-color);
+  font-size: 0.875rem;
+  font-weight: 800;
+  box-shadow: 0 2px 8px #000a;
+}
+
+.tracker-pin-button {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.tracker-pin-button[aria-pressed="true"] {
+  background: var(--pin-color);
+  color: #171827;
+}
+
+.tracker-pin-check {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: none;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border: 1px solid #77d7b2;
+  border-radius: 999px;
+  background: #1d3d38;
+  color: #d3f9e9;
+  font-size: 0.6875rem;
+}
+
+.tracker-pin-completed .tracker-pin-check {
+  display: grid;
+}

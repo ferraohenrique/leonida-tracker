@@ -23,7 +23,7 @@ O Leonida Tracker é um projeto de aprendizado e portfólio para criar uma plata
 | React | Montar a interface com componentes reutilizáveis. |
 | TypeScript | Verificar tipos durante o desenvolvimento, de forma semelhante à checagem feita pelo compilador Java. |
 | Tailwind CSS | Definir estilos e adaptar a interface a diferentes tamanhos de tela. |
-| Leaflet | Adicionar interação ao mapa na etapa correspondente. |
+| Leaflet e React Leaflet | Renderizar a base cartográfica e conectar a navegação ao React. |
 | Lucide React | Fornecer ícones para a interface. |
 | Git e GitHub | Registrar o histórico do código e hospedar o repositório quando autorizado. |
 | PostgreSQL e Supabase | Oferecer banco de dados e serviços de autenticação em etapas posteriores. |
@@ -33,6 +33,8 @@ O Leonida Tracker é um projeto de aprendizado e portfólio para criar uma plata
 A Etapa 005 conecta o dashboard a um catálogo fictício. Use **Missões**, **Guia da campanha**, **Guia de platina** e **Conclusão 100%** para marcar entradas e conferir o resultado nas barras e nas atividades recentes. Os percentuais exibidos usam apenas esse catálogo demonstrativo.
 
 A Etapa 006 acrescenta guias demonstrativos para missões, campanha, perdíveis, platina e 100%. Cada nota fictícia é identificada na interface. O modelo exige uma referência para futuras notas verificadas. As notas são independentes das marcações do checklist e a cobertura real depende de informações oficiais suficientes.
+
+A Etapa 007 acrescenta um mapa interativo com base SVG fictícia, filtros e uma lista acessível de pontos. O mapa compartilha as marcações com o dashboard e os checklists.
 
 O botão de spoilers no cabeçalho começa com os detalhes ocultos. A preferência altera o que aparece na interface. Os textos do catálogo continuam disponíveis no código recebido pelo navegador.
 
@@ -54,3 +56,10 @@ npm run dev
 `npm ci` instala as versões registradas no arquivo de dependências travadas. Abra [localhost:3000](http://localhost:3000) e use `Ctrl+C` no terminal para encerrar o servidor.
 
 Use `npm run lint` para analisar o código com ESLint e `npm run build` para gerar a versão de produção. O servidor de desenvolvimento usa Turbopack. O build usa Webpack para acomodar as restrições do ambiente de validação.
+
+## Base cartográfica e pontos
+
+- A base original fica em `public/maps/ilha-demonstrativa.svg`. Para substituí-la por um recurso autorizado, atualize o caminho, as dimensões, o nome e o texto alternativo em `mapBase`, no arquivo `src/map/points.ts`. Revise as coordenadas dos pontos ao trocar a base.
+- Adicione cada ponto em `src/map/points.ts`, com um `id` próprio e um `entryId` já cadastrado no catálogo. O título, a descrição, a categoria e o progresso vêm da entrada associada. Use `kind: "demo"` para exemplos e inclua a fonte ao cadastrar um ponto verificado.
+- As coordenadas são medidas a partir do canto superior esquerdo do SVG. `x` cresce para a direita e `y` para baixo. O Leaflet recebe `[-y, x]` em `CRS.Simple`, com limites derivados das dimensões da imagem.
+- Marque `locationSpoiler` se o próprio local revelar informação. Com spoilers ocultos, esse ponto fica fora do mapa, da lista e da contagem. Essa proteção atua na interface. Os dados do mapa continuam no código recebido pelo navegador.

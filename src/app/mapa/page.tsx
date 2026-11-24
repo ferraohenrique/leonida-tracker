@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DevelopmentNotice } from "@/components/development-notice";
+import { InteractiveMap } from "@/components/map/interactive-map";
 import { PageHeading } from "@/components/page-heading";
 
 export const metadata: Metadata = { title: "Mapa interativo | Leonida Tracker" };
@@ -9,9 +9,9 @@ export default function Page() {
     <>
       <PageHeading
         title="Mapa interativo"
-        description="Explore pontos de interesse e filtre o mapa por tipo de conteúdo."
+        description="Explore uma ilha fictícia e acompanhe pontos do catálogo demonstrativo."
       />
-      <DevelopmentNotice />
+      <InteractiveMap />
     </>
   );
 }
