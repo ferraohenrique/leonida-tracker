@@ -1,0 +1,14 @@
+# Dependências e arquivos gerados
+/node_modules/
+/.next/
+/out/
+/coverage/
+/.vercel/
+next-env.d.ts
+*.tsbuildinfo
+
+# Configuração local
+.env*
+!.env.example
+.DS_Store
+npm-debug.log*

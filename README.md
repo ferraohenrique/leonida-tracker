@@ -1,0 +1,37 @@
+# Leonida Tracker
+
+O Leonida Tracker é um projeto de aprendizado e portfólio para criar uma plataforma web não oficial de acompanhamento de progresso em GTA VI no PS5. A interface será em português brasileiro, adaptada para computador e celular, com tema escuro e detalhes em rosa, roxo e laranja.
+
+## O que a plataforma pretende oferecer
+
+- Dashboard com indicadores separados para campanha, platina e conclusão de 100% do jogo.
+- Guia de missões principais e secundárias organizado conforme a estrutura confirmada da campanha.
+- Checklist de atividades, mapa interativo e identificação de conteúdos perdíveis confirmados.
+- Guia de troféus e platina, com controle manual de spoilers.
+- Salvamento local do progresso no início e suporte a contas em uma fase posterior.
+
+## Marcos do produto
+
+- **Primeira versão de desenvolvimento** inclui dashboard, checklist, salvamento local e controle manual de spoilers. Pode usar exemplos identificados como fictícios.
+- **MVP publicável** inclui também mapa interativo com filtros, missões principais e secundárias, guia da campanha, conteúdos perdíveis, guia de platina e acompanhamento de 100% do jogo. O mapa e o guia de platina são essenciais para a publicação.
+
+## Tecnologias previstas
+
+| Tecnologia | Papel no projeto |
+| --- | --- |
+| Next.js com App Router | Organizar as páginas e estruturar a aplicação web. |
+| React | Montar a interface com componentes reutilizáveis. |
+| TypeScript | Verificar tipos durante o desenvolvimento, de forma semelhante à checagem feita pelo compilador Java. |
+| Tailwind CSS | Definir estilos e adaptar a interface a diferentes tamanhos de tela. |
+| Leaflet | Adicionar interação ao mapa na etapa correspondente. |
+| Lucide Icons | Fornecer ícones para a interface. |
+| Git e GitHub | Registrar o histórico do código e hospedar o repositório quando autorizado. |
+| PostgreSQL e Supabase | Oferecer banco de dados e serviços de autenticação em etapas posteriores. |
+
+## Estado atual
+
+A Etapa 001 contém a documentação inicial. A aplicação ainda será configurada. Recursos sobre missões, troféus e mapa usarão informações verificadas e recursos autorizados. Exemplos de desenvolvimento serão identificados como fictícios.
+
+- [Instruções para agentes](AGENTS.md)
+- [Requisitos do produto](docs/PRD.md)
+- [Roteiro de desenvolvimento](docs/ROADMAP.md)
