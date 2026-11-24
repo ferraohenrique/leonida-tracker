@@ -24,13 +24,13 @@ O Leonida Tracker é um projeto de aprendizado e portfólio para criar uma plata
 | TypeScript | Verificar tipos durante o desenvolvimento, de forma semelhante à checagem feita pelo compilador Java. |
 | Tailwind CSS | Definir estilos e adaptar a interface a diferentes tamanhos de tela. |
 | Leaflet | Adicionar interação ao mapa na etapa correspondente. |
-| Lucide Icons | Fornecer ícones para a interface. |
+| Lucide React | Fornecer ícones para a interface. |
 | Git e GitHub | Registrar o histórico do código e hospedar o repositório quando autorizado. |
 | PostgreSQL e Supabase | Oferecer banco de dados e serviços de autenticação em etapas posteriores. |
 
 ## Estado atual
 
-A Etapa 002 entrega a base técnica e uma página inicial de apresentação. Recursos sobre missões, troféus e mapa usarão informações verificadas e recursos autorizados. Exemplos de desenvolvimento serão identificados como fictícios.
+A Etapa 004 entrega um dashboard responsivo com indicadores demonstrativos, navegação para sete rotas e páginas provisórias para as funcionalidades futuras. O cabeçalho reserva espaço para o controle de spoilers. Recursos sobre missões, troféus e mapa usarão informações verificadas e recursos autorizados. Exemplos de desenvolvimento serão identificados como fictícios.
 
 - [Instruções para agentes](AGENTS.md)
 - [Requisitos do produto](docs/PRD.md)
