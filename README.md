@@ -30,7 +30,11 @@ O Leonida Tracker é um projeto de aprendizado e portfólio para criar uma plata
 
 ## Estado atual
 
-A Etapa 004 entrega um dashboard responsivo com indicadores demonstrativos, navegação para sete rotas e páginas provisórias para as funcionalidades futuras. O cabeçalho reserva espaço para o controle de spoilers. Recursos sobre missões, troféus e mapa usarão informações verificadas e recursos autorizados. Exemplos de desenvolvimento serão identificados como fictícios.
+A Etapa 005 conecta o dashboard a um catálogo fictício. Use **Missões**, **Guia da campanha**, **Guia de platina** e **Conclusão 100%** para marcar entradas e conferir o resultado nas barras e nas atividades recentes. Os percentuais exibidos usam apenas esse catálogo demonstrativo.
+
+O botão de spoilers no cabeçalho começa com os detalhes ocultos. A preferência altera o que aparece na interface. Os textos do catálogo continuam disponíveis no código recebido pelo navegador.
+
+O navegador guarda os IDs concluídos, a preferência de spoilers e até oito ações recentes na chave `leonida-tracker:progress`, no formato versão 1. Reabra o mesmo endereço no mesmo perfil do navegador para retomar as marcações. Se o navegador bloquear o armazenamento, a interface continua funcionando durante a sessão atual e avisa se uma gravação falhar.
 
 - [Instruções para agentes](AGENTS.md)
 - [Requisitos do produto](docs/PRD.md)

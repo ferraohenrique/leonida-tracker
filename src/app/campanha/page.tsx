@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import { DevelopmentNotice } from "@/components/development-notice";
+import { Checklist } from "@/components/checklist";
+import { catalog } from "@/progress/catalog";
 import { PageHeading } from "@/components/page-heading";
 
 export const metadata: Metadata = { title: "Guia da campanha | Leonida Tracker" };
+
+const entries = catalog.filter((entry) => entry.indicators.includes("campaign"));
 
 export default function Page() {
   return (
@@ -11,7 +14,7 @@ export default function Page() {
         title="Guia da campanha"
         description="Acompanhe a história na ordem em que suas etapas forem confirmadas."
       />
-      <DevelopmentNotice />
+      <Checklist entries={entries} />
     </>
   );
 }

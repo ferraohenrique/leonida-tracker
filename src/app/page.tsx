@@ -1,14 +1,7 @@
 import Link from "next/link";
-import { BookOpen, Clock3, Gem, Target, Trophy } from "lucide-react";
+import { DashboardProgress } from "@/components/dashboard-progress";
 import { navigation } from "@/components/navigation";
-import { ProgressCard } from "@/components/progress-card";
-
-const indicators = [
-  { title: "Campanha", icon: BookOpen, color: "text-pink-300" },
-  { title: "Platina", icon: Trophy, color: "text-violet-300" },
-  { title: "Conclusão 100%", icon: Target, color: "text-orange-300" },
-  { title: "Colecionáveis", icon: Gem, color: "text-fuchsia-300" },
-];
+import { RecentActivities } from "@/components/recent-activities";
 
 const shortcuts = navigation.filter(({ href }) => href !== "/");
 
@@ -25,17 +18,7 @@ export default function Home() {
         </p>
       </section>
 
-      <section aria-labelledby="progress-title">
-        <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 id="progress-title" className="text-xl font-bold">Seu progresso</h2>
-          <p className="text-sm text-zinc-400">Indicadores demonstrativos</p>
-        </div>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-          {indicators.map((indicator) => (
-            <ProgressCard key={indicator.title} {...indicator} value={0} />
-          ))}
-        </div>
-      </section>
+      <DashboardProgress />
 
       <div className="grid gap-5 xl:grid-cols-[3fr_2fr]">
         <section className="panel p-5" aria-labelledby="shortcuts-title">
@@ -50,14 +33,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="panel p-5" aria-labelledby="activity-title">
-          <h2 id="activity-title" className="text-xl font-bold">Atividades recentes</h2>
-          <div className="mt-4 rounded-xl border border-dashed border-white/15 px-4 py-6 text-center">
-            <Clock3 className="mx-auto mb-3 text-violet-300" aria-hidden="true" />
-            <p className="font-medium">Nenhuma atividade registrada</p>
-            <p className="mt-1 text-sm text-zinc-400">As atividades aparecerão aqui quando o acompanhamento estiver disponível.</p>
-          </div>
-        </section>
+        <RecentActivities />
       </div>
 
       <footer className="border-t border-white/10 pt-5 text-sm text-zinc-400">

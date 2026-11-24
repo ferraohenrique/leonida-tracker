@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import { DevelopmentNotice } from "@/components/development-notice";
+import { Checklist } from "@/components/checklist";
+import { catalog } from "@/progress/catalog";
 import { PageHeading } from "@/components/page-heading";
 
 export const metadata: Metadata = { title: "Missões | Leonida Tracker" };
+
+const entries = catalog.filter((entry) => entry.category === "main-mission" || entry.category === "side-mission");
 
 export default function Page() {
   return (
@@ -11,7 +14,7 @@ export default function Page() {
         title="Missões"
         description="Acompanhe missões principais e secundárias em um só lugar."
       />
-      <DevelopmentNotice />
+      <Checklist entries={entries} />
     </>
   );
 }
