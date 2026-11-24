@@ -30,8 +30,21 @@ O Leonida Tracker é um projeto de aprendizado e portfólio para criar uma plata
 
 ## Estado atual
 
-A Etapa 001 contém a documentação inicial. A aplicação ainda será configurada. Recursos sobre missões, troféus e mapa usarão informações verificadas e recursos autorizados. Exemplos de desenvolvimento serão identificados como fictícios.
+A Etapa 002 entrega a base técnica e uma página inicial de apresentação. Recursos sobre missões, troféus e mapa usarão informações verificadas e recursos autorizados. Exemplos de desenvolvimento serão identificados como fictícios.
 
 - [Instruções para agentes](AGENTS.md)
 - [Requisitos do produto](docs/PRD.md)
 - [Roteiro de desenvolvimento](docs/ROADMAP.md)
+
+## Executar localmente
+
+O projeto foi preparado com Node.js 26 LTS e npm. Na raiz do repositório, execute:
+
+```sh
+npm ci
+npm run dev
+```
+
+`npm ci` instala as versões registradas no arquivo de dependências travadas. Abra [localhost:3000](http://localhost:3000) e use `Ctrl+C` no terminal para encerrar o servidor.
+
+Use `npm run lint` para analisar o código com ESLint e `npm run build` para gerar a versão de produção. O servidor de desenvolvimento usa Turbopack. O build usa Webpack para acomodar as restrições do ambiente de validação.
