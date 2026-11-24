@@ -11,5 +11,9 @@ Cada etapa começa com autorização do responsável pelo projeto. A sequência 
 | 005 — Primeira versão de desenvolvimento | Conectar o dashboard ao checklist e implementar o salvamento local e controle manual de spoilers. Testar com exemplos fictícios identificados. |
 | 006 — Guias e conteúdos perdíveis | Estruturar guias de missões, campanha, perdíveis, platina e requisitos de 100% com exemplos identificados. Incorporar conteúdo real quando houver informações oficiais suficientes para verificá-lo. |
 | 007 — Mapa interativo e filtros | Integrar Leaflet com base cartográfica própria ou autorizada. Vincular pontos às entradas, testar filtros e conferir a navegação por toque e teclado. |
-| 008 — Validação e publicação do MVP | Conferir todos os critérios do PRD, incluindo mapa interativo e guia de platina, e revisar fontes e recursos visuais. Publicar com autorização. |
+| 008 — Alpha demonstrativa | Validar os fluxos do PRD com dados fictícios, revisar a interface e preparar a hospedagem. A publicação depende de autorização. |
 | 009 — Contas e administração | Introduzir PostgreSQL e Supabase para autenticação e persistência remota. Planejar a importação do progresso local, validar o acesso aos dados de cada conta e adicionar o painel administrativo. |
+
+## Condições para o MVP publicável
+
+A Alpha valida o funcionamento da interface com dados fictícios. Para o MVP publicável, ainda é necessário confirmar e registrar as fontes das missões e da campanha, as condições dos perdíveis, os requisitos de platina e dos 100% e os pontos e a base cartográfica correspondentes. Consulte a [validação dos requisitos](VALIDATION.md).

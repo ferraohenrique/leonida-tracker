@@ -9,7 +9,7 @@ export default function Page() {
     <>
       <PageHeading
         title="Mapa interativo"
-        description="Explore uma ilha fictícia e acompanhe pontos do catálogo demonstrativo."
+        description="Explore uma ilha fictícia e acompanhe pontos do catálogo demonstrativo. A base cartográfica não representa Leonida."
       />
       <InteractiveMap />
     </>

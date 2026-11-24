@@ -22,7 +22,7 @@ export const mapBase = {
 };
 
 // Coordenadas SVG em pixels: x cresce para a direita, y para baixo.
-const points: MapPoint[] = [
+export const points: MapPoint[] = [
   { id: "ponto-demo-chegada", entryId: "demo-missao-chegada", x: 566, y: 318, kind: "demo" },
   { id: "ponto-demo-oficina", entryId: "demo-missao-secundaria-ajuda", x: 316, y: 390, kind: "demo" },
   { id: "ponto-demo-passeio", entryId: "demo-atividade-passeio", x: 276, y: 213, kind: "demo" },

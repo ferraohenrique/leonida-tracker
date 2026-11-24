@@ -30,11 +30,16 @@ O Leonida Tracker é um projeto de aprendizado e portfólio para criar uma plata
 
 ## Estado atual
 
+A **Alpha demonstrativa** valida os fluxos do projeto com dados fictícios. Ela inclui o reinício confirmado do progresso e uma suíte de testes. O MVP publicável depende do catálogo verificado, dos requisitos reais de progresso e de uma base cartográfica correspondente e autorizada.
+
+
 A Etapa 005 conecta o dashboard a um catálogo fictício. Use **Missões**, **Guia da campanha**, **Guia de platina** e **Conclusão 100%** para marcar entradas e conferir o resultado nas barras e nas atividades recentes. Os percentuais exibidos usam apenas esse catálogo demonstrativo.
 
 A Etapa 006 acrescenta guias demonstrativos para missões, campanha, perdíveis, platina e 100%. Cada nota fictícia é identificada na interface. O modelo exige uma referência para futuras notas verificadas. As notas são independentes das marcações do checklist e a cobertura real depende de informações oficiais suficientes.
 
 A Etapa 007 acrescenta um mapa interativo com base SVG fictícia, filtros e uma lista acessível de pontos. O mapa compartilha as marcações com o dashboard e os checklists.
+
+Em **Visão geral**, escolha **Reiniciar progresso** e confirme para apagar as marcações e o histórico local do aplicativo. A preferência de spoilers é preservada.
 
 O botão de spoilers no cabeçalho começa com os detalhes ocultos. A preferência altera o que aparece na interface. Os textos do catálogo continuam disponíveis no código recebido pelo navegador.
 
@@ -43,6 +48,7 @@ O navegador guarda os IDs concluídos, a preferência de spoilers e até oito a�
 - [Instruções para agentes](AGENTS.md)
 - [Requisitos do produto](docs/PRD.md)
 - [Roteiro de desenvolvimento](docs/ROADMAP.md)
+- [Validação dos requisitos e testes](docs/VALIDATION.md)
 
 ## Executar localmente
 
@@ -55,7 +61,25 @@ npm run dev
 
 `npm ci` instala as versões registradas no arquivo de dependências travadas. Abra [localhost:3000](http://localhost:3000) e use `Ctrl+C` no terminal para encerrar o servidor.
 
-Use `npm run lint` para analisar o código com ESLint e `npm run build` para gerar a versão de produção. O servidor de desenvolvimento usa Turbopack. O build usa Webpack para acomodar as restrições do ambiente de validação.
+Antes de compartilhar uma alteração, rode as verificações abaixo:
+
+```sh
+npm run lint -- --max-warnings 0
+npm test
+npm run build
+npm start
+```
+
+`npm test` executa os testes unitários com Vitest. `npm run build` gera o produto para produção e `npm start` serve esse resultado localmente. Encerre o servidor de desenvolvimento antes de iniciar o de produção na mesma porta. O desenvolvimento usa Turbopack. O build mantém Webpack porque o ambiente local bloqueia uma porta interna usada pelo Turbopack no processamento de CSS.
+
+## Hospedagem futura na Vercel
+
+Quando a publicação for autorizada, importe o repositório privado no painel da Vercel com a integração do GitHub. Use a raiz do repositório, o preset Next.js, a branch `main` para produção, Node.js 24.x e o comando de build `npm run build`. Esta Alpha dispensa variáveis de ambiente. Valide as rotas, o favicon, o mapa e a persistência no endereço gerado antes de compartilhar o link. O progresso local fica vinculado ao endereço do site e ao perfil do navegador.
+
+A importação pode iniciar um deploy automaticamente. Configure a proteção de acesso de acordo com quem deve poder abrir a URL. A visibilidade do repositório e a do endereço publicado são configurações distintas.
+
+- [Integração entre Vercel e GitHub](https://vercel.com/docs/git/vercel-for-github)
+- [Versões do Node.js na Vercel](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)
 
 ## Base cartográfica e pontos
 

@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Leonida Tracker",
-  description: "Seu guia de progresso e platina de GTA VI.",
+  description: "Alpha demonstrativa e não oficial de um guia de progresso e platina de GTA VI para PS5.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -25,6 +25,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <main id="conteudo" tabIndex={-1} className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-8">
                 {children}
               </main>
+              <footer className="mx-auto max-w-7xl px-4 pb-6 sm:px-8">
+                <p className="border-t border-white/10 pt-4 text-sm leading-relaxed text-zinc-400">
+                  Projeto não oficial, sem afiliação com a Rockstar Games. Dados fictícios e percentuais demonstrativos.
+                </p>
+              </footer>
             </div>
           </div>
         </ProgressProvider>

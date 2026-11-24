@@ -35,10 +35,6 @@ export default function Home() {
 
         <RecentActivities />
       </div>
-
-      <footer className="border-t border-white/10 pt-5 text-sm text-zinc-400">
-        Projeto não oficial, sem afiliação com a Rockstar Games.
-      </footer>
     </div>
   );
 }

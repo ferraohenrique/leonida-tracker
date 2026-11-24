@@ -2,12 +2,13 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { findEntry } from "./catalog";
-import { activityLimit, initialProgress, readProgress, saveProgress, type ProgressState } from "./storage";
+import { activityLimit, initialProgress, readProgress, resetProgressState, saveProgress, type ProgressState } from "./storage";
 
 interface ProgressContextValue extends ProgressState {
   ready: boolean;
   setEntryCompleted: (id: string, completed: boolean) => void;
   toggleSpoilers: () => void;
+  resetProgress: () => void;
 }
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
@@ -60,12 +61,18 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     setProgress((current) => current && { ...current, showSpoilers: !current.showSpoilers });
   }
 
+  function resetProgress() {
+    hasChanged.current = true;
+    setProgress((current) => current && resetProgressState(current));
+  }
+
   return (
     <ProgressContext.Provider value={{
       ...(progress ?? initialProgress),
       ready: progress !== null,
       setEntryCompleted,
       toggleSpoilers,
+      resetProgress,
     }}>
       {saveFailed && (
         <p role="status" className="border-b border-orange-300/20 bg-orange-300/10 px-4 py-2 text-sm text-orange-200">
