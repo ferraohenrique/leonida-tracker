@@ -10,11 +10,12 @@ Consulta em **24/11/2026**, com foco em PS5. O catálogo inicial combina a ident
 | [PowerPyx](https://www.powerpyx.com/gta-6-full-walkthrough-all-missions/) | Classificação, personagens e desbloqueios quando disponíveis. Separa o prólogo do Capítulo 1 e inclui tarefas e opcionais que outros resumos omitem. Registra missões disponíveis em ordens diferentes. |
 | [Previously](https://www.watchpreviously.com/news/gta-6-walkthrough/) | Corroboração dos capítulos e de entradas selecionadas, incluindo a opcional da Shirley e dependências do início do Capítulo 5. A contagem anunciada de 115 tem escopo mais amplo que o de missões principais. O guia cita outras fontes e capturas, portanto não foi contado como evidência independente quando apenas reproduzia outro guia. |
 | [Press Start](https://press-start.com.au/news/2026/11/18/heres-how-many-story-missions-are-in-grand-theft-auto-6/) | O trecho indexado relata 93 missões pelo Story Recap. A leitura integral retornou HTTP 403, então a composição dos 93 não foi verificada diretamente. |
+| [EGamersWorld](https://pt.egamersworld.com/blog/gta-6-main-story-chapters-complete-mission-list-yoOZ_nWeyn) | Referência de 91 missões de história, com 22, 11, 26, 25 e 7 por capítulo. A contagem é exibida para indicar cobertura. Títulos redigidos e traduções editoriais não foram importados. |
 | [IGN](https://www.ign.com/wikis/grand-theft-auto-6) | O conteúdo do guia não pôde ser aberto. Nenhum dado do catálogo foi atribuído à IGN. |
 
 ## Divergências e decisões
 
-- **91 e 93.** A GamesRadar+ inclui duas entradas explicitamente opcionais no Capítulo 2. Sua inclusão em um recorte de 91 pode explicar uma diferença de duas, mas as fontes não demonstram que essa seja a composição do Story Recap de 93 do Press Start. A GamesRadar+ também inclui uma opcional no Capítulo 3. Nenhum desses totais foi usado como denominador.
+- **91 e 93.** A GamesRadar+ inclui duas entradas explicitamente opcionais no Capítulo 2. Sua inclusão em um recorte de 91 pode explicar uma diferença de duas, mas as fontes não demonstram que essa seja a composição do Story Recap de 93 do Press Start. A GamesRadar+ também inclui uma opcional no Capítulo 3. O total de 91 é exibido como referência de cobertura, sem servir de denominador para calcular o progresso de jogo.
 - **Tarefas em andamento e ordem variável.** O [guia de Take Care of Jason](https://www.powerpyx.com/gta-6-take-care-of-jason-walkthrough/) acompanha uma tarefa ao longo do Capítulo 2 que não aparece nas listas resumidas. No Capítulo 1, Gear Up, Lab Fees e Just a Scratch aparecem em ordens diferentes entre fontes. Ordem de referência significa posição de consulta. Pré-requisitos são registrados separadamente quando sustentados pelas fontes.
 - **Prólogo.** O catálogo agrupa o prólogo com o Capítulo 1 para navegação, seguindo PC Gamer, GamesRadar+ e Previously. O PowerPyx apresenta a abertura em uma seção própria.
 - **Grafia e localização.** Foram adotadas grafias originais em inglês corroboradas pelo material consultado, com pontuação editorial normalizada. Nomes em PT-BR serão adicionados quando verificados no jogo ou em fonte oficial. As descrições são sínteses próprias.
@@ -32,3 +33,9 @@ Consulta em **24/11/2026**, com foco em PS5. O catálogo inicial combina a ident
 | Total | 11 | 3 | 14 | Parcial |
 
 Faltam as missões restantes, a conferência da classificação e de desbloqueios ambíguos no PS5, os nomes oficiais em PT-BR e uma base completa para o percentual da campanha. Troféus, perdíveis reais, 100% real e coordenadas reais ficam para etapas seguintes.
+
+## Revisão de cobertura 009.1
+
+A tabela de 14 entradas acima documenta o ponto de partida da Etapa 009. A auditoria posterior comparou integralmente as listas acessíveis e ampliou o catálogo para **188 entradas**, com todas as 91 posições do recorte inicial do PC Gamer, 26 opcionais, 43 secundárias independentes e 28 tarefas adicionais. A composição real completa segue em aberto.
+
+As contagens por fonte, os bloqueios de acesso, as equivalências e os itens pendentes estão em [MISSION-AUDIT.md](MISSION-AUDIT.md).

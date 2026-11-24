@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { chapters, findMission, missionMatches, missions, missionSources, missionTitle } from "@/missions/catalog";
+import { chapters, findMission, missionMatches, missions, missionSources, missionTitle, referenceStoryCount, storyCountSource } from "@/missions/catalog";
 import type { MissionEntry } from "@/missions/types";
 import { useMissionProgress, useProgress } from "@/progress/progress-context";
 
@@ -13,7 +13,12 @@ function MissionRow({ mission }: { mission: MissionEntry }) {
   const { ready, completedIds, setEntryCompleted } = useMissionProgress();
   const hidden = mission.spoiler && !showSpoilers;
   const title = missionTitle(mission, showSpoilers);
-  const category = mission.optional ? "Secundária · opcional" : "Principal · obrigatória";
+  const category = {
+    main: "Principal · recorte de referência",
+    optional: "Opcional",
+    secondary: "Secundária independente",
+    task: "Tarefa adicional · fora do cálculo da campanha",
+  }[mission.kind];
 
   return (
     <li className="rounded-xl border border-white/10 bg-[#101119] p-3 sm:p-4">
@@ -38,6 +43,7 @@ function MissionRow({ mission }: { mission: MissionEntry }) {
           <summary className="min-h-8 cursor-pointer rounded py-1 font-medium text-pink-300">Detalhes e fontes</summary>
           {mission.titlePtBr && <p className="mt-1">Nome original: {mission.title}</p>}
           <p className="mt-1">{mission.description}</p>
+          {mission.aliases?.length ? <p className="mt-1">Também referida como: {mission.aliases.join(" · ")}</p> : null}
           {mission.characters && <p className="mt-1">Personagens jogáveis: {mission.characters.join(" e ")}</p>}
           {mission.referenceOrder && <p className="mt-1">Posição de referência no capítulo: {mission.referenceOrder}</p>}
           {mission.prerequisiteIds?.map((id) => {
@@ -48,6 +54,9 @@ function MissionRow({ mission }: { mission: MissionEntry }) {
             Verificação cruzada em <time dateTime={mission.verifiedOn}>{verificationDate.format(new Date(mission.verifiedOn))}</time>
           </p>
           <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+            {mission.walkthrough && (
+              <li><a className="text-pink-300 underline underline-offset-4" href={mission.walkthrough}>PowerPyx · ficha da missão</a></li>
+            )}
             {mission.sources.map((source) => (
               <li key={source}><a className="text-pink-300 underline underline-offset-4" href={missionSources[source].url}>{missionSources[source].label}</a></li>
             ))}
@@ -71,7 +80,7 @@ export function MissionList({ filters = false }: { filters?: boolean }) {
     `Capítulo ${chapter.number}${showSpoilers ? ` · ${chapter.title}` : ""}`;
   const visible = missions.filter((mission) =>
     (!chapterFilter || String(mission.chapter) === chapterFilter) &&
-    (!category || mission.category === category) &&
+    (!category || mission.kind === category) &&
     (!status || completed.has(mission.id) === (status === "completed")) &&
     missionMatches(mission, query, showSpoilers ? character : "", showSpoilers),
   );
@@ -79,7 +88,8 @@ export function MissionList({ filters = false }: { filters?: boolean }) {
   return (
     <div className="mt-6 space-y-4">
       <p className="text-sm leading-relaxed text-violet-200">
-        Cobertura parcial. As contagens incluem apenas as missões cadastradas. A ordem serve de referência e pode variar no jogo.
+        A referência lista <strong>{referenceStoryCount} missões principais</strong>. O checklist cobre esse recorte e inclui entradas adicionais verificadas. A ordem serve de referência e pode variar no jogo.{" "}
+        {showSpoilers && <a className="underline underline-offset-4" href={storyCountSource.url}>Fonte da contagem: {storyCountSource.label} (contém spoilers)</a>}
       </p>
       {filters && (
         <section aria-label="Filtros de missões" className="panel p-4 sm:p-5">
@@ -106,8 +116,10 @@ export function MissionList({ filters = false }: { filters?: boolean }) {
               Categoria
               <select className={control} value={category} onChange={(event) => setCategory(event.target.value)}>
                 <option value="">Todas as categorias</option>
-                <option value="main-mission">Principais</option>
-                <option value="side-mission">Secundárias</option>
+                <option value="main">Principais</option>
+                <option value="optional">Opcionais</option>
+                <option value="secondary">Secundárias independentes</option>
+                <option value="task">Tarefas adicionais</option>
               </select>
             </label>
             <label className="grid gap-1">
@@ -129,12 +141,20 @@ export function MissionList({ filters = false }: { filters?: boolean }) {
             if (filters && entries.length === 0) return null;
 
             const registered = missions.filter((mission) => mission.chapter === chapter.number);
+            const main = registered.filter((mission) => mission.category === "main-mission");
+            const optionalCount = registered.filter(({ kind }) => kind === "optional").length;
+            const secondaryCount = registered.filter(({ kind }) => kind === "secondary").length;
+            const taskCount = registered.filter(({ kind }) => kind === "task").length;
             const done = registered.filter((mission) => completed.has(mission.id)).length;
             return (
               <section key={chapter.number} aria-labelledby={`chapter-${chapter.number}`} className="panel p-4 sm:p-5">
                 <h2 id={`chapter-${chapter.number}`} className="text-xl font-bold">{chapterTitle(chapter)}</h2>
                 <p className="mt-1 text-sm text-zinc-300">
-                  {done} concluídas · {registered.length - done} pendentes · {registered.length} cadastradas · Cobertura {chapter.coverage === "partial" ? "parcial" : "completa"}
+                  {main.length} de {chapter.referenceMainCount} principais cadastradas
+                   · {optionalCount} opcionais · {secondaryCount} secundárias · {taskCount} tarefas
+                </p>
+                <p className="mt-1 text-sm text-zinc-400">
+                  No checklist: {done} {done === 1 ? "concluída" : "concluídas"} · {registered.length - done} {registered.length - done === 1 ? "pendente" : "pendentes"}
                 </p>
                 <ul className="mt-4 space-y-2">
                   {entries.map((mission) => <MissionRow key={mission.id} mission={mission} />)}

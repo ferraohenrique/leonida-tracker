@@ -63,3 +63,11 @@ A suíte unitária está versionada. O teste de navegador foi executado com Play
 - `npm test` passou com 18 testes, incluindo unicidade dos IDs, integridade de fontes e pré-requisitos, distribuição por capítulo, independência do mapa fictício, cálculo parcial e busca com spoilers ocultos.
 - No Chromium, a 1440, 390 e 320 px, foram validados capítulos, busca, filtros combinados, detalhes, links, ocultação no histórico, restauração após recarga e recuperação do checklist demonstrativo anterior. Ao concluir uma principal e uma opcional, o dashboard mostrou 1 de 11 principais cadastradas. As duas marcações novas ficaram na chave real e o progresso demonstrativo permaneceu intacto.
 - Lint e build passaram. As sete rotas responderam HTTP 200 no servidor local. A verificação de navegador foi emulada, sem aparelho físico.
+
+## Validação da Etapa 009.1
+
+O catálogo cobre as 91 posições do recorte editorial, com 26 opcionais, 43 secundárias independentes e 28 tarefas adicionais. A divergência sobre a composição completa mantém o percentual real da campanha indisponível. A contagem de concluídas utiliza apenas as principais cadastradas. [Auditoria do catálogo](MISSION-AUDIT.md)
+
+Os IDs publicados na Etapa 009 e as duas chaves de armazenamento foram preservados. Os testes unitários conferem posições por capítulo, unicidade, fontes, pré-requisitos, aliases sob controle de spoilers e independência do mapa fictício.
+
+Lint sem avisos, 19 testes com Vitest e build de produção passaram. No Chromium a 1440 e 320 px, conferi 188 resultados, filtro das 26 opcionais, busca por rótulo alternativo com e sem spoilers, referências protegidas, persistência de IDs já publicados e progresso fictício intacto no dashboard e no mapa. A validação foi local, com larguras emuladas. A cobertura da pesquisa permanece parcial devido aos itens identificados na auditoria e ao acesso indisponível à IGN e ao Eurogamer.
