@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CompletionList } from "@/components/completion-list";
 import { Checklist } from "@/components/checklist";
 import { catalog } from "@/progress/catalog";
 import { GuideSection } from "@/components/guide-section";
@@ -14,11 +15,14 @@ export default function Page() {
     <>
       <PageHeading
         title="Conclusão 100%"
-        description="Experimente o acompanhamento de requisitos de conclusão, atividades e colecionáveis."
+        description="Registre manualmente as metas do checklist de conclusão do jogo."
       />
-      <p className="mt-4 text-sm text-violet-300">Guia demonstrativo · Todos os exemplos são fictícios.</p>
-      <GuideSection title="Requisitos de conclusão" notes={completion} />
-      <Checklist entries={entries} />
+      <CompletionList />
+      <details className="mt-8">
+        <summary className="cursor-pointer rounded-lg p-2 text-sm font-semibold text-violet-200">Guia e checklist demonstrativos</summary>
+        <GuideSection title="Requisitos de conclusão" notes={completion} />
+        <Checklist entries={entries} />
+      </details>
     </>
   );
 }

@@ -21,7 +21,7 @@ Consulta em **24/11/2026**, com foco em PS5. O catálogo inicial combina a ident
 - **Grafia e localização.** Foram adotadas grafias originais em inglês corroboradas pelo material consultado, com pontuação editorial normalizada. Nomes em PT-BR serão adicionados quando verificados no jogo ou em fonte oficial. As descrições são sínteses próprias.
 - **Opcionais e 100%.** As três opcionais cadastradas ficam fora do denominador da campanha. Nesta etapa nenhuma missão alimenta o indicador real de 100%. Os títulos omitidos ou redigidos pelas fontes não foram reconstruídos.
 
-## Cobertura cadastrada
+## Histórico da Etapa 009 — cobertura inicial
 
 | Capítulo | Principais | Secundárias opcionais | Total cadastrado | Cobertura |
 | --- | ---: | ---: | ---: | --- |
@@ -34,8 +34,14 @@ Consulta em **24/11/2026**, com foco em PS5. O catálogo inicial combina a ident
 
 Faltam as missões restantes, a conferência da classificação e de desbloqueios ambíguos no PS5, os nomes oficiais em PT-BR e uma base completa para o percentual da campanha. Troféus, perdíveis reais, 100% real e coordenadas reais ficam para etapas seguintes.
 
-## Revisão de cobertura 009.1
+## Cobertura atual de missões — Etapa 009.1
 
 A tabela de 14 entradas acima documenta o ponto de partida da Etapa 009. A auditoria posterior comparou integralmente as listas acessíveis e ampliou o catálogo para **188 entradas**, com todas as 91 posições do recorte inicial do PC Gamer, 26 opcionais, 43 secundárias independentes e 28 tarefas adicionais. A composição real completa segue em aberto.
 
 As contagens por fonte, os bloqueios de acesso, as equivalências e os itens pendentes estão em [MISSION-AUDIT.md](MISSION-AUDIT.md).
+
+## Etapa 010
+
+- [Troféus PS5 e platina](TROPHY-AUDIT.md)
+- [Metas de 100%](COMPLETION-AUDIT.md)
+- [Perdíveis e condições de recuperação](MISSABLES-AUDIT.md)

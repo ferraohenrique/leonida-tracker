@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TrophyList } from "@/components/trophy-list";
 import { Checklist } from "@/components/checklist";
 import { catalog } from "@/progress/catalog";
 import { GuideSection } from "@/components/guide-section";
@@ -14,11 +15,14 @@ export default function Page() {
     <>
       <PageHeading
         title="Guia de platina"
-        description="Experimente o acompanhamento dos requisitos de platina."
+        description="Acompanhe as conquistas do jogo-base no PS5 e consulte o roteiro para a platina."
       />
-      <p className="mt-4 text-sm text-violet-300">Guia demonstrativo · Todos os exemplos são fictícios.</p>
-      <GuideSection title="Troféus de exemplo" notes={trophies} />
-      <Checklist entries={entries} />
+      <TrophyList />
+      <details className="mt-8">
+        <summary className="cursor-pointer rounded-lg p-2 text-sm font-semibold text-violet-200">Guia e checklist demonstrativos</summary>
+        <GuideSection title="Troféus de exemplo" notes={trophies} />
+        <Checklist entries={entries} />
+      </details>
     </>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MissablesList } from "@/components/missables-list";
 import { GuideSection } from "@/components/guide-section";
 import { missables } from "@/progress/guide";
 import { PageHeading } from "@/components/page-heading";
@@ -10,10 +11,13 @@ export default function Page() {
     <>
       <PageHeading
         title="Conteúdos perdíveis"
-        description="Veja como o guia apresenta oportunidades que expiram durante a campanha."
+        description="Antecipe as oportunidades que têm prazo e confira quais podem ser recuperadas."
       />
-      <p className="mt-4 text-sm text-violet-300">Guia demonstrativo · Todos os exemplos são fictícios.</p>
-      <GuideSection title="Oportunidades com prazo" notes={missables} />
+      <MissablesList />
+      <details className="mt-8">
+        <summary className="cursor-pointer rounded-lg p-2 text-sm font-semibold text-violet-200">Guia e checklist demonstrativos</summary>
+        <GuideSection title="Oportunidades com prazo" notes={missables} />
+      </details>
     </>
   );
 }

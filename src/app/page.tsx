@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AchievementDashboard } from "@/components/achievement-dashboard";
 import { DashboardProgress } from "@/components/dashboard-progress";
 import { navigation } from "@/components/navigation";
 import { RealCampaignProgress } from "@/components/real-campaign-progress";
@@ -20,6 +21,7 @@ export default function Home() {
       </section>
 
       <RealCampaignProgress />
+      <AchievementDashboard />
       <DashboardProgress />
 
       <div className="grid gap-5 xl:grid-cols-[3fr_2fr]">

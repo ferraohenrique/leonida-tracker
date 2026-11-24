@@ -17,19 +17,19 @@ A Alpha combina missões reais com cobertura parcial e dados fictícios identifi
 | Requisito | Classificação | Pendência |
 | --- | --- | --- |
 | Campanha real | Implementado parcialmente | Os cinco capítulos têm entradas verificadas. A contagem parcial usa só as principais cadastradas. O percentual completo depende da cobertura restante. |
-| Platina real | Dependente de informações verificadas | Confirmar a lista de troféus do PS5 e os requisitos da platina. |
-| 100% real | Dependente de informações verificadas | Confirmar a base completa e as regras de conclusão dentro do jogo. |
+| Platina real | Implementado e validado | 55 troféus PS5 com confirmação manual e contagem independente dos 54 requisitos. |
+| 100% real | Implementado parcialmente | 35 metas no checklist. Os pesos e o percentual oficial não entram no cálculo. |
 
 ## MVP publicável
 
 | Requisito | Classificação | Evidência ou pendência |
 | --- | --- | --- |
 | Mapa interativo e filtros | Implementado e validado | Zoom, arraste, seleção e filtros sobre base fictícia original. A cobertura de Leonida depende de uma base autorizada e de pontos verificados. |
-| Missões principais e secundárias | Implementado parcialmente | Lista e acompanhamento funcionam com 14 entradas verificadas. As demais missões ainda precisam ser confirmadas e cadastradas. |
+| Missões principais e secundárias | Implementado parcialmente | O catálogo atual tem 188 entradas, incluindo as 91 posições da referência editorial. A composição real completa segue em investigação. |
 | Guia da campanha | Implementado parcialmente | Cinco capítulos com contagem local de concluídas e pendentes. A cobertura e os desbloqueios ainda são parciais. |
-| Conteúdos perdíveis | Dependente de informações verificadas | Há exemplo com prazo e controle de spoilers. Faltam confirmação dos itens, condições e impactos reais. |
-| Guia de platina | Implementado parcialmente | Guia e checklist demonstrativos. Faltam os troféus e requisitos verificados. |
-| Acompanhamento de 100% | Implementado parcialmente | Checklist e indicador demonstrativos. Faltam requisitos reais e uma base de cálculo completa. |
+| Conteúdos perdíveis | Implementado parcialmente | 14 alertas reais cadastrados. A cobertura e as divergências estão na auditoria. |
+| Guia de platina | Implementado parcialmente | Lista completa de PS5 e roteiro em quatro fases. A classificação individual de risco ainda tem lacunas. |
+| Acompanhamento de 100% | Implementado parcialmente | Metas reais agregadas com edição validada. Faltam a base de itens individuais e a conferência da fórmula oficial. |
 | Fontes, autorização e identificadores do catálogo real | Dependente de informações verificadas | As missões cadastradas têm fontes e IDs independentes. As expansões e a base cartográfica real ainda precisam de verificação e autorização para seus recursos. |
 | Autenticação, sincronização, banco e administração | Não implementado | Recursos posteriores ao MVP. |
 
@@ -71,3 +71,9 @@ O catálogo cobre as 91 posições do recorte editorial, com 26 opcionais, 43 se
 Os IDs publicados na Etapa 009 e as duas chaves de armazenamento foram preservados. Os testes unitários conferem posições por capítulo, unicidade, fontes, pré-requisitos, aliases sob controle de spoilers e independência do mapa fictício.
 
 Lint sem avisos, 19 testes com Vitest e build de produção passaram. No Chromium a 1440 e 320 px, conferi 188 resultados, filtro das 26 opcionais, busca por rótulo alternativo com e sem spoilers, referências protegidas, persistência de IDs já publicados e progresso fictício intacto no dashboard e no mapa. A validação foi local, com larguras emuladas. A cobertura da pesquisa permanece parcial devido aos itens identificados na auditoria e ao acesso indisponível à IGN e ao Eurogamer.
+
+## Etapa 010
+
+Foram adicionados 55 troféus PS5, 35 linhas de conclusão e 14 alertas reais. O armazenamento de conquistas e valores usa `leonida-tracker:achievements` na versão 1. Os IDs e as chaves anteriores são preservados. Consulte as auditorias de [troféus](TROPHY-AUDIT.md), [conclusão](COMPLETION-AUDIT.md) e [perdíveis](MISSABLES-AUDIT.md).
+
+Lint sem avisos, build de produção e 26 testes unitários passaram. No Chromium em 1440, 390 e 320 px, conferi os quatro filtros de troféus, busca com spoiler oculto, referência individual PS5, alternância de alertas, alteração e recarga de metas, vínculo da história ao checklist, saturação da barra acima do mínimo, rejeição de edições inválidas, confirmação manual de troféu e preservação dos dados anteriores. A validação foi local com larguras emuladas, sem conexão com PSN ou teste em aparelho físico.
