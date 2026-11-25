@@ -1,12 +1,13 @@
 "use client";
 
 import { createPortal } from "react-dom";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { CRS, DomEvent, divIcon, type LatLngBoundsLiteral } from "leaflet";
 import { ImageOverlay, MapContainer, Marker, Popup, useMap, useMapEvents } from "react-leaflet";
 import { Check, Focus, Maximize, Minimize, Minus, Plus, X } from "lucide-react";
 import { categoryNames, groupPoints, mapToLeaflet, type RealPoint } from "@/map/real";
 import { categoryStyle } from "@/map/categories";
+import { posterClip } from "@/map/poster-viewport";
 import "leaflet/dist/leaflet.css";
 
 interface CanvasProps {
@@ -143,7 +144,7 @@ function Layers({ points, selected, focusRequest, found, onSelect, onClose, boun
       const completed = found.has(point.id);
       const color = categoryStyle(point.kind).color;
       const mixed = new Set(cell.map(({ kind }) => categoryStyle(kind).label)).size > 1;
-      return <MapPin key={clustered ? `cluster:${key}` : point.id} point={point} size={clustered ? 30 : 26}
+      return <MapPin key={clustered ? `cluster:${key}` : point.id} point={point} size={clustered ? 27 : 23}
         label={clustered ? `${atLimit ? "Escolher entre" : "Ampliar grupo de"} ${cell.length} pontos` : `${point.name} · ${categoryNames[point.kind]}${completed ? " · Encontrado" : ""}`}
         color={mixed ? "#CBD5E1" : color} count={clustered ? cell.length : undefined}
         selected={point.id === selected?.id} completed={completed} onClick={() => {
@@ -179,14 +180,16 @@ function Layers({ points, selected, focusRequest, found, onSelect, onClose, boun
   </>;
 }
 
-export default function RealCanvas({ image, ...props }: CanvasProps & { image?: { url: string; bounds: LatLngBoundsLiteral } }) {
-  const bounds = image?.bounds ?? gridBounds;
+export default function RealCanvas({ image, ...props }: CanvasProps & { image?: { url: string; bounds: LatLngBoundsLiteral; viewBounds: LatLngBoundsLiteral; crop: boolean } }) {
+  const bounds = image?.viewBounds ?? gridBounds;
   const [full, setFull] = useState(false);
   return <MapContainer crs={CRS.Simple} bounds={bounds} maxBounds={bounds} maxBoundsViscosity={1}
     minZoom={-4} maxZoom={7} zoomSnap={0.25} zoomDelta={0.5} wheelPxPerZoomLevel={180} zoomControl={false} scrollWheelZoom touchZoom zoomAnimation={false} fadeAnimation={false} markerZoomAnimation={false}
-    className="tracker-map real-map-grid h-[clamp(26rem,68svh,52rem)] w-full rounded-xl"
+    className="tracker-map real-map-grid h-full w-full" style={{ "--poster-clip": posterClip } as CSSProperties}
     aria-label={image ? "Mapa comunitário sobre o pôster local" : "Mapa comunitário em grade cartográfica"}>
-    <ImageOverlay url={image?.url ?? "/maps/grade.svg"} bounds={bounds} alt={image ? "Pôster oficial de Leonida, Rockstar Games" : ""} />
+    <ImageOverlay url={image?.url ?? "/maps/grade.svg"} bounds={image?.bounds ?? bounds}
+      alt={image ? "Pôster oficial de Leonida, Rockstar Games" : ""}
+      key={String(image?.crop)} className={image?.crop ? "poster-cropped" : undefined} />
     <Layers {...props} bounds={bounds} full={full} setFull={setFull} />
   </MapContainer>;
 }

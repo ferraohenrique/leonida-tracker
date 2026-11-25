@@ -3,18 +3,23 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Egg, Focus, Gem, MapPin, PanelLeftClose, Search, SlidersHorizontal, X } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+
+import { ArrowLeft, ArrowUpRight, Compass, Focus, ListFilter, MapPin, Search, SlidersHorizontal, X } from "lucide-react";
 import { useAchievements } from "@/achievements/context";
 import { requirements } from "@/achievements/completion";
-import { eggCategories, eggPointId, eggStatuses, matchesEggFilters } from "@/easter-eggs/catalog";
+import { eggPointId, matchesEggFilters } from "@/easter-eggs/catalog";
 import { communityPointMapId, curatedMapPoints, currentPointId } from "@/easter-eggs/map";
 import { EasterEggDetails, EggFilters } from "@/components/easter-egg-details";
-import type { LatLngBoundsLiteral } from "leaflet";
 import { calibratedPoster, posterDimensions, type Affine } from "@/map/calibration";
 import { useLocalPoster, type PosterFrame } from "@/map/use-local-poster";
 import { findMission } from "@/missions/catalog";
 import { curatedPoints } from "@/map/curation";
-import { activeCategories, categoryStyle, categoryToggle, filterKinds, groups, initialKinds } from "@/map/categories";
+import { categoryStyle, groups, kindsForSelection, type GroupKey } from "@/map/categories";
+import { posterImageBounds, posterScale, posterViewBounds } from "@/map/poster-viewport";
+import { SpoilerControl } from "@/components/spoiler-control";
+import { InteractiveMap } from "./interactive-map";
+import { categoryOrder, MapNavigation } from "./map-navigation";
 import { useMissionProgress, useProgress } from "@/progress/progress-context";
 import { categoryNames, collectibleKinds, dataLicense, gtadbSource, mapItemsFor, mapSource, pointMatches, pointSource, type RealPoint } from "@/map/real";
 
@@ -22,8 +27,7 @@ const RealCanvas = dynamic(() => import("./real-canvas"), { ssr: false, loading:
 const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-sm hover:bg-white/10 disabled:opacity-50";
 const formatter = new Intl.NumberFormat("pt-BR");
 const decimals = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
-const posterScale = 4;
-const posterBounds: LatLngBoundsLiteral = [[-posterDimensions.height / posterScale, 0], [0, posterDimensions.width / posterScale]];
+
 
 function positionOnPoster(point: RealPoint, transform: Affine) {
   const { x, y } = transform(point);
@@ -126,57 +130,32 @@ function LocalPoster({ active, onFrame }: { active: boolean; onFrame: (frame: Po
   </details>;
 }
 
-export function RealMap({ collectibles = false }: { collectibles?: boolean }) {
+export function MapRoute() {
+  const pointId = useSearchParams().get("ponto") ?? "";
+  return <RealMap key={pointId} pointId={pointId} />;
+}
+
+export function RealMap({ collectibles = false, pointId = "" }: { collectibles?: boolean; pointId?: string }) {
   const { points, error, loading, retry } = useMapCatalog();
   const { showSpoilers, toggleSpoilers } = useProgress();
   const missionProgress = useMissionProgress();
   const { saved, ready, setMapItem, revealedEggs } = useAchievements();
-  const [enabledKinds, setEnabledKinds] = useState<string[]>(initialKinds);
-  const [filtersReady, setFiltersReady] = useState(false);
+  const [group, setGroup] = useState<GroupKey | null>(null);
+  const [kind, setKind] = useState<string>();
   const [search, setSearch] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [status, setStatus] = useState("all");
   const [eggCategory, setEggCategory] = useState("all");
   const [eggStatus, setEggStatus] = useState("all");
-  const [onlyEggs, setOnlyEggs] = useState(false);
-  useEffect(() => {
-    if (collectibles) return;
-    queueMicrotask(() => {
-      try {
-        const stored = JSON.parse(localStorage.getItem("leonida-tracker:map-categories:v1") ?? "null");
-        const kinds = Array.isArray(stored) ? stored : stored?.kinds;
-        if (Array.isArray(kinds)) setEnabledKinds(kinds.filter((kind) => filterKinds.includes(kind)));
-        if (["all", "found", "pending"].includes(stored?.status)) setStatus(stored.status);
-        if (["all", ...Object.keys(eggCategories)].includes(stored?.eggCategory)) setEggCategory(stored.eggCategory);
-        if (["all", ...Object.keys(eggStatuses)].includes(stored?.eggStatus)) setEggStatus(stored.eggStatus);
-        if (typeof stored?.onlyEggs === "boolean") setOnlyEggs(stored.onlyEggs);
-      } catch { /* Keep defaults for invalid local preferences. */ }
-      setFiltersReady(true);
-    });
-  }, [collectibles]);
-  useEffect(() => {
-    if (!filtersReady || collectibles) return;
-    try {
-      localStorage.setItem("leonida-tracker:map-categories:v1", JSON.stringify({
-        kinds: enabledKinds, status, eggCategory, eggStatus, onlyEggs,
-      }));
-    } catch { /* Keep the filters for this session. */ }
-  }, [collectibles, filtersReady, enabledKinds, status, eggCategory, eggStatus, onlyEggs]);
-
-  const [panelCollapsed, setPanelCollapsed] = useState(false);
-  const [mobileFilters, setMobileFilters] = useState(false);
-  const [selectedId, setSelectedId] = useState("");
-  const [linkedPoint, setLinkedPoint] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState(() => currentPointId(pointId));
+  const [linkedPoint, setLinkedPoint] = useState(() => currentPointId(pointId));
   const [limit, setLimit] = useState(30);
-
   const [focusRequest, requestFocus] = useState(0);
   const [override, setOverride] = useState<PosterFrame | null>();
   const { state: localPoster, retry: retryPoster } = useLocalPoster(!collectibles);
   const frame = override === undefined && localPoster.status === "ready" ? localPoster.frame : override;
-
-  useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("ponto");
-    if (id) queueMicrotask(() => { setSelectedId(currentPointId(id)); setLinkedPoint(currentPointId(id)); });
-  }, []);
+  const cropPoster = Boolean(frame && override === undefined);
 
   const available = useMemo(() => {
     if (collectibles) return points.filter((point) => collectibleKinds.has(point.kind) && (showSpoilers || !point.spoiler));
@@ -188,35 +167,25 @@ export function RealMap({ collectibles = false }: { collectibles?: boolean }) {
     ...missionProgress.completedIds.map((id) => `mission:${id}`),
   ]), [saved.items, saved.easterEggs, missionProgress.completedIds]);
   const linkedKind = available.find(({ id }) => id === linkedPoint)?.kind;
-  const shownKinds = linkedPoint && !linkedKind ? [] : activeCategories(enabledKinds, linkedKind);
-  function selectKinds(kinds: string[]) {
+  const activeKind = linkedPoint ? linkedKind : kind;
+  const activeGroup = linkedPoint ? categoryOrder.find((key) => linkedKind && groups[key].kinds.includes(linkedKind)) ?? null : group;
+  const shownKinds = kindsForSelection(activeGroup, activeKind);
+  function pickCategory(next: GroupKey | null, subcategory?: string) {
     setLinkedPoint("");
-    setEnabledKinds(kinds);
-    setLimit(30);
-  }
-  function resumeFilters() {
-    if (linkedPoint) selectKinds([...shownKinds]);
-  }
-  function clearMap() {
-    selectKinds([]);
     setSelectedId("");
     setSearch("");
     setStatus("all");
     setEggCategory("all");
     setEggStatus("all");
-    setOnlyEggs(false);
+    setGroup(next);
+    setKind(subcategory);
+    if (!next || subcategory || groups[next].kinds.length === 1) setMenuOpen(false);
   }
 
   const filtered = available.filter((point) => (collectibles || shownKinds.includes(point.kind)) &&
-    (linkedPoint ? true : (pointMatches(point, search) || categoryStyle(point.kind).label.toLocaleLowerCase("pt-BR").includes(search.toLocaleLowerCase("pt-BR"))) &&
-    (!onlyEggs || point.egg) && (!point.egg || matchesEggFilters(point.egg, eggCategory, eggStatus)) &&
-    (status === "all" || ((point.track || point.egg || point.missionId) && (status === "found" ? found.has(point.id) : !found.has(point.id))))));
-  function countsFor(kinds: string[]) {
-    const candidates = available.filter(({ kind }) => kinds.includes(kind));
-    if (!showSpoilers && candidates.length === 0) return "—";
-    const trackable = candidates.filter((point) => point.track || point.egg || point.missionId);
-    return trackable.length ? `${formatter.format(candidates.length)} · ${trackable.filter(({ id }) => found.has(id)).length} encontrados` : formatter.format(candidates.length);
-  }
+    pointMatches(point, search) && (!point.egg || matchesEggFilters(point.egg, eggCategory, eggStatus)) &&
+    (status === "all" || ((point.track || point.egg || point.missionId) && (status === "found" ? found.has(point.id) : !found.has(point.id)))));
+  const searchResults = search.trim() ? (shownKinds.length ? filtered : available.filter((point) => pointMatches(point, search))) : [];
   const selected = filtered.find(({ id }) => id === selectedId);
   const projected = frame
     ? filtered.flatMap((point) => {
@@ -258,132 +227,100 @@ export function RealMap({ collectibles = false }: { collectibles?: boolean }) {
     </section>
   );
 
-  if (error) return <div className="panel p-4"><p role="alert">O catálogo local não pôde ser carregado.</p><button type="button" className={button} onClick={retry}>Tentar novamente</button></div>;
-  if (loading) return <p role="status" className="panel p-4">Carregando catálogo comunitário…</p>;
+  const stateControl = <label className="block text-sm">Estado
+    <select aria-label="Estado" value={status} onChange={(event) => { setStatus(event.target.value); setLimit(30); }}
+      className="mt-1 min-h-10 w-full rounded-lg border border-white/20 bg-[#101119] px-2">
+      <option value="all">Todos</option><option value="pending">Pendentes</option><option value="found">Encontrados ou concluídos</option>
+    </select>
+  </label>;
 
-  return <div className="space-y-4">
-    {!collectibles && !frame && localPoster.status === "failed" && <div role="alert" className="panel space-y-2 p-4 text-sm">
-      <p className="font-semibold text-orange-200">O pôster local não pôde ser carregado. O mapa está usando a grade alternativa.</p>
-      <p>{localPoster.message} Confira se Leonida_Map_Poster.jpg e Leonida_Map_Calibration.json estão na pasta principal do projeto e tente novamente.</p>
-      <button type="button" className={button} onClick={retryPoster}>Tentar carregar o pôster novamente</button>
-    </div>}
-    {!collectibles && !frame && localPoster.status === "disabled" && <p className="text-sm text-zinc-300">O pôster oficial está disponível no ambiente de desenvolvimento. Você está usando a grade cartográfica. Para abrir uma cópia no navegador, use Visualizar pôster local.</p>}
-    {collectibles && showSpoilers && <Coverage points={available} found={found} />}
-    <div className={collectibles ? "space-y-4" : `map-layout relative grid min-w-0 gap-3 ${panelCollapsed ? "map-layout-wide" : ""}`}>
-      {!collectibles && <div className="map-stage relative min-w-0 space-y-2">
-        <button type="button" aria-expanded={mobileFilters} aria-controls="map-filters" onClick={() => { setMobileFilters(!mobileFilters); setPanelCollapsed(false); }}
-          className="map-filters-toggle absolute left-2 top-2 z-[600] flex min-h-11 items-center gap-2 rounded-lg border border-white/20 bg-[#151620] px-3 text-sm">
-          <SlidersHorizontal size={17} aria-hidden="true" /> Filtros
-        </button>
-        {panelCollapsed && <button type="button" onClick={() => setPanelCollapsed(false)} className="absolute left-2 top-2 z-[600] hidden min-h-11 items-center gap-2 rounded-lg border border-white/20 bg-[#151620] px-3 text-sm lg:flex"><SlidersHorizontal size={17} /> Mostrar painel</button>}
-        {localPoster.status === "loading" && override === undefined
-          ? <p role="status" className="panel p-5">Carregando pôster e calibração…</p>
-          : <RealCanvas points={projected} selected={canvasSelected} focusRequest={focusRequest} found={found}
-        onSelect={setSelectedId} onClose={() => setSelectedId("")} details={details} image={frame ? { url: frame.url, bounds: posterBounds } : undefined} />}
-        {!shownKinds.length && <p role="status" className="px-1 text-sm text-zinc-300">Selecione categorias nos filtros para revelar os pontos.</p>}
-        {shownKinds.length > 0 && <ul aria-label="Legenda" className="flex flex-wrap gap-x-3 gap-y-1 px-1 text-xs">
-          {Object.entries(groups).flatMap(([key, group]) => {
-            const Icon = group.icon;
-            const groupVisible = group.kinds.some((kind) => shownKinds.includes(kind) && kind !== "side-mission");
-            return groupVisible ? [<li key={key} className="flex items-center gap-1" style={{ color: group.color }}><Icon size={14} aria-hidden="true" />{key === "missions" ? "Missões principais" : group.label}</li>] : [];
-          })}
-          {shownKinds.includes("side-mission") && (() => {
-            const style = categoryStyle("side-mission");
-            return <li className="flex items-center gap-1" style={{ color: style.color }}><style.icon size={14} aria-hidden="true" />{style.label}</li>;
-          })()}
-        </ul>}
-      </div>}
-      <aside id="map-filters" aria-label="Busca e filtros"
-        className={`panel min-w-0 space-y-3 p-4 ${collectibles ? "" : `map-sidebar ${mobileFilters ? "map-sidebar-open" : ""} ${panelCollapsed ? "map-sidebar-collapsed" : ""}`}`}>
-        {!collectibles && <div className="flex items-center justify-between gap-2">
-          <h2 className="font-semibold">Categorias</h2>
-          <button type="button" aria-label="Recolher painel" className="hidden min-h-10 w-10 place-items-center rounded-md hover:bg-white/10 lg:grid" onClick={() => setPanelCollapsed(true)}><PanelLeftClose size={18} /></button>
-          <button type="button" aria-label="Fechar filtros" className="grid min-h-10 w-10 place-items-center lg:hidden" onClick={() => setMobileFilters(false)}><X size={18} /></button>
-        </div>}
-        <label className="flex items-center gap-2 text-sm font-semibold" htmlFor="map-search"><Search size={16} /> Buscar pontos</label>
-        <input id="map-search" className="min-h-11 w-full min-w-0 rounded-lg border border-white/20 bg-[#101119] px-3 text-sm"
-          placeholder="Nome, categoria ou região" value={search} onChange={(event) => { resumeFilters(); setSearch(event.target.value); setLimit(30); }} />
-        <div>
-          <label className="block text-sm" htmlFor="map-status">Estado</label>
-          <select id="map-status" value={status} onChange={(event) => { resumeFilters(); setStatus(event.target.value); setLimit(30); }}
-            className="mt-1 min-h-11 w-full rounded-lg border border-white/20 bg-[#101119] px-2">
-            <option value="all">Todos</option><option value="pending">Pendentes</option><option value="found">Encontrados ou concluídos</option>
-          </select>
-        </div>
-        {!collectibles && shownKinds.includes("easter-egg") && <details className="space-y-2 rounded-lg border border-fuchsia-300/25 p-3">
-          <summary className="cursor-pointer text-sm font-semibold text-fuchsia-300">Filtros de Easter Eggs</summary>
-          <label className="flex min-h-11 items-center gap-2 text-sm">
-            <input type="checkbox" className="size-5 accent-amber-300" checked={onlyEggs} onChange={(event) => {
-              resumeFilters(); setOnlyEggs(event.target.checked); setLimit(30);
-            }} /> Somente Easter Eggs
-          </label>
-          <EggFilters category={eggCategory} status={eggStatus} onCategory={(value) => { resumeFilters(); setEggCategory(value); setLimit(30); }}
-            onStatus={(value) => { resumeFilters(); setEggStatus(value); setLimit(30); }} />
-          <p className="text-xs text-zinc-400">Só entram no mapa os Easter Eggs com posição verificada. Use o filtro Estado para ver os encontrados ou pendentes.</p>
-          <Link href="/easter-eggs" className="inline-flex min-h-11 items-center text-sm text-amber-200 underline">Abrir galeria de Easter Eggs</Link>
-        </details>}
-        {!collectibles && <div className="space-y-2">
-          <div className="flex flex-wrap gap-2">
-            <button className={button} type="button" onClick={() => selectKinds(filterKinds)}>Selecionar todas</button>
-            <button className={button} type="button" onClick={clearMap}>Limpar mapa</button>
-          </div>
-          {!showSpoilers && <button type="button" className="min-h-10 text-sm text-pink-300 underline" onClick={toggleSpoilers}>Mostrar spoilers para ver pontos protegidos</button>}
-          {Object.entries(groups).map(([key, group]) => {
-            const Icon = group.icon;
-            const allSelected = group.kinds.every((kind) => shownKinds.includes(kind));
-            const partial = !allSelected && group.kinds.some((kind) => shownKinds.includes(kind));
-            return <div key={key} className="map-filter-group rounded-lg border border-white/10 px-2">
-              <div className="flex items-center gap-2">
-                <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-sm">
-                  <input type="checkbox" className="size-4 shrink-0" style={{ accentColor: group.color }} checked={allSelected}
-                    ref={(node) => { if (node) node.indeterminate = partial; }}
-                    onChange={(event) => selectKinds(categoryToggle(shownKinds, group.kinds, event.target.checked))} />
-                  <Icon size={16} className="shrink-0" color={group.color} aria-hidden="true" />
-                  <span>{group.label}<span className="block text-xs text-zinc-400">{countsFor(group.kinds)}</span></span>
-                </label>
-              </div>
-              {group.kinds.length > 1 && <details className="border-t border-white/10">
-                <summary className="flex min-h-8 cursor-pointer items-center pl-6 text-xs text-zinc-400">Subcategorias · {group.label}</summary>
-                {group.kinds.map((kind) => {
-                  const style = categoryStyle(kind);
-                  return <label key={kind} className="flex min-h-10 items-center gap-2 pl-5 text-sm">
-                    <input type="checkbox" className="size-4 shrink-0" style={{ accentColor: style.color }} checked={shownKinds.includes(kind)}
-                      onChange={(event) => selectKinds(categoryToggle(shownKinds, [kind], event.target.checked))} />
-                    <style.icon size={14} className="shrink-0" color={style.color} aria-hidden="true" />
-                    <span>{categoryNames[kind]} <span className="text-xs text-zinc-400">({countsFor([kind])})</span></span>
-                  </label>;
-                })}
-              </details>}
-            </div>;
-          })}
-        </div>}
-        <p role="status" className="text-sm text-zinc-300">{formatter.format(filtered.length)} {filtered.length === 1 ? "ponto visível" : "pontos visíveis"}</p>
-        {filtered.length > 0 && <details open={collectibles || undefined}><summary className="min-h-9 cursor-pointer text-sm">Lista de pontos</summary>
-        <ul aria-label="Pontos visíveis" className="max-h-[25rem] space-y-1 overflow-y-auto">
+  const searchField = <input aria-label="Buscar pontos" className="min-h-11 w-full min-w-0 rounded-lg border border-white/20 bg-[#101119] px-3 text-sm"
+    placeholder="Nome, categoria ou região" value={search} onChange={(event) => { setSearch(event.target.value); setLimit(30); }} />;
+
+  if (collectibles) {
+    if (error) return <div className="panel p-4"><p role="alert">O catálogo local não pôde ser carregado.</p><button className={button} type="button" onClick={retry}>Tentar novamente</button></div>;
+    if (loading) return <p role="status" className="panel p-4">Carregando catálogo comunitário…</p>;
+    return <div className="space-y-4">
+      {showSpoilers && <Coverage points={available} found={found} />}
+      <section className="panel space-y-3 p-4" aria-label="Busca e filtros">
+        {searchField}
+        {stateControl}
+        <p role="status" className="text-sm text-zinc-300">{formatter.format(filtered.length)} pontos visíveis</p>
+        <ul aria-label="Pontos visíveis" className="max-h-[25rem] overflow-y-auto">
           {filtered.slice(0, limit).map((point) => {
-            const mapId = collectibles ? communityPointMapId(point) : undefined;
+            const mapId = communityPointMapId(point);
             return <li key={point.id} className="flex items-center gap-1">
-            <button type="button" aria-pressed={point.id === selectedId} onClick={() => { setSelectedId(point.id); setMobileFilters(false); }}
-              className="flex min-h-11 flex-1 items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-white/10 aria-pressed:bg-pink-300/15">
-              {point.egg ? <Egg size={15} className="shrink-0 text-amber-300" aria-hidden="true" /> : collectibleKinds.has(point.kind) ? <Gem size={15} className="shrink-0 text-pink-300" /> : <MapPin size={15} className="shrink-0 text-violet-300" />}
-              <span className="min-w-0 break-words">{point.name}{found.has(point.id) && " ✓"}</span>
-            </button>
-            {mapId && <Link className={button} href={`/mapa?ponto=${encodeURIComponent(mapId)}`} aria-label={`Localizar ${point.name} no mapa`}><MapPin size={16} /></Link>}
-          </li>;
+              <button type="button" aria-pressed={point.id === selectedId} onClick={() => setSelectedId(point.id)}
+                className="min-h-11 flex-1 rounded-md px-2 text-left text-sm hover:bg-white/10">
+                {point.name}{found.has(point.id) && " ✓"}
+              </button>
+              {mapId && <Link className={button} href={`/mapa?ponto=${encodeURIComponent(mapId)}`} aria-label={`Localizar ${point.name} no mapa`}><MapPin size={16} /></Link>}
+            </li>;
           })}
         </ul>
         {filtered.length > limit && <button className={button} type="button" onClick={() => setLimit((current) => current + 30)}>Mostrar mais</button>}
-        </details>}
-      </aside>
-      {collectibles && details}
+      </section>
+      {details}
+    </div>;
+  }
+
+  return <div className="cartography">
+    <header className="cartography-bar">
+      <Link href="/" aria-label="Voltar à visão geral" title="Voltar à visão geral" className="cartography-tool"><ArrowLeft size={19} /></Link>
+      <h1 className="flex min-w-0 items-center gap-2 text-sm font-semibold"><Compass size={18} className="shrink-0 text-pink-300" /><span className="truncate">Leonida Tracker <span className="hidden font-normal text-zinc-400 sm:inline">· Mapa</span></span></h1>
+      <div className="ml-auto flex items-center gap-1">
+        <SpoilerControl compact />
+        <details className="cartography-settings">
+          <summary aria-label="Opções do mapa" title="Opções do mapa" className="cartography-tool cursor-pointer"><SlidersHorizontal size={19} /></summary>
+          <section aria-label="Opções do mapa" className="cartography-settings-body">
+            {stateControl}
+            {localPoster.status === "failed" && <p className="text-sm text-orange-200">{localPoster.message}</p>}
+            {activeGroup === "secrets" && <EggFilters category={eggCategory} status={eggStatus} onCategory={setEggCategory} onStatus={setEggStatus} />}
+            {localPoster.status === "ready" && override !== undefined && <button type="button" className={button} onClick={() => setOverride(undefined)}>Voltar ao pôster padrão</button>}
+            <LocalPoster active={Boolean(override)} onFrame={setOverride} />
+            <details><summary className="cursor-pointer text-sm">Mapa demonstrativo</summary><InteractiveMap /></details>
+            <p className="text-xs text-zinc-400">Projeto não oficial. Pôster local: Rockstar Games. Pontos adaptados de <a className="underline" href={mapSource}>Open GTA 6 Map</a> e <a className="underline" href={gtadbSource}>gtadb.org</a> sob <a className="underline" href={dataLicense}>CC BY 4.0</a>.</p>
+          </section>
+        </details>
+      </div>
+    </header>
+    <div className="cartography-workspace">
+      <MapNavigation group={activeGroup} kind={activeKind} open={menuOpen} onClose={() => setMenuOpen(false)} onPick={pickCategory} />
+      <main id="conteudo" tabIndex={-1} className={`cartography-viewport ${cropPoster ? "cartography-ocean" : ""}`}>
+        <div role="group" aria-label="Busca e categorias" className="cartography-tools">
+          <button type="button" aria-expanded={menuOpen} aria-controls="map-categories" title="Categorias"
+            className="cartography-tool cartography-mobile-only" onClick={() => setMenuOpen(!menuOpen)}><ListFilter size={18} /> <span>Categorias</span></button>
+          <button type="button" aria-label="Abrir busca" aria-expanded={searchOpen} title="Buscar pontos" className="cartography-tool" onClick={() => setSearchOpen(!searchOpen)}><Search size={18} /></button>
+        </div>
+        {searchOpen && <div className="cartography-search">
+          <div className="flex items-center gap-2">{searchField}<button type="button" className="cartography-tool" aria-label="Fechar busca" onClick={() => { setSearch(""); setSearchOpen(false); }}><X size={16} /></button></div>
+          {search.trim() && <ul aria-label="Resultados de busca" className="mt-2 max-h-52 overflow-y-auto">
+            {!searchResults.length && <li className="p-2 text-sm text-zinc-400">Nenhum ponto encontrado.</li>}
+            {searchResults.slice(0, 30).map((point) => <li key={point.id}>
+              <button type="button" className="min-h-10 w-full rounded px-2 text-left text-sm hover:bg-white/10" onClick={() => {
+                const next = categoryOrder.find((key) => groups[key].kinds.includes(point.kind)) ?? null;
+                pickCategory(next, point.kind);
+                setSelectedId(point.id);
+                setSearchOpen(false);
+              }}>{point.name}</button>
+            </li>)}
+          </ul>}
+        </div>}
+        {error ? <div className="cartography-feedback" role="alert">O catálogo não pôde ser carregado. <button className={button} type="button" onClick={retry}>Tentar novamente</button></div>
+          : loading || localPoster.status === "loading" && override === undefined
+            ? <p role="status" className="cartography-feedback">Abrindo mapa…</p>
+            : <RealCanvas points={projected} selected={canvasSelected} focusRequest={focusRequest} found={found}
+                onSelect={setSelectedId} onClose={() => setSelectedId("")} details={details}
+                image={frame ? { url: frame.url, bounds: posterImageBounds, viewBounds: cropPoster ? posterViewBounds : posterImageBounds, crop: cropPoster } : undefined} />}
+        {localPoster.status === "failed" && !frame && <div role="alert" className="cartography-feedback">
+          Pôster local indisponível. A grade está ativa. <button className={button} type="button" onClick={retryPoster}>Tentar novamente</button>
+        </div>}
+        {!loading && !error && localPoster.status !== "loading" && filtered.length === 0 && !selectedId && <p className="cartography-hint">
+          {activeGroup ? "Nenhum ponto visível nesta categoria." : "Escolha uma categoria para explorar."}
+          {activeGroup && !showSpoilers && <button type="button" className="ml-2 text-pink-200 underline" onClick={toggleSpoilers}>Mostrar spoilers</button>}
+        </p>}
+      </main>
     </div>
-    {!collectibles && <details className="panel p-3">
-      <summary className="cursor-pointer text-sm">Opções avançadas e créditos</summary>
-      {localPoster.status === "ready" && override !== undefined && <button type="button" className={button}
-        onClick={() => setOverride(undefined)}>Voltar ao pôster padrão</button>}
-      <LocalPoster active={Boolean(override)} onFrame={setOverride} />
-    <p className="mt-2 text-sm text-zinc-400">Pôster local: Rockstar Games. Dados adaptados de <a className="text-pink-300 underline" href={mapSource}>Open GTA 6 Map, fbritoferreira e colaboradores</a>  e de <a className="text-pink-300 underline" href={gtadbSource}>gtadb.org e colaboradores</a> sob <a className="text-pink-300 underline" href={dataLicense}>CC BY 4.0</a>. Categorias traduzidas, registros duplicados filtrados e imagens omitidas.</p>
-    </details>}
   </div>;
 }
 

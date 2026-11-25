@@ -157,7 +157,7 @@ body {
 .leaflet-container.tracker-map-full {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 1400;
   width: 100%;
   height: 100dvh;
   border-radius: 0;
@@ -184,9 +184,6 @@ body {
     border-radius: 0.75rem;
     background: #191924;
     color: #fafafa;
-}
-@media (min-width: 1280px) {
-  .map-filter-panel > summary { display: none; }
 }
 .real-map-grid .leaflet-map-pane { z-index: 520; }
 
@@ -222,29 +219,125 @@ body {
   background: #14372b;
   color: #bbf7d0;
 }
-.map-sidebar { display: none; }
-.map-sidebar-open {
+.cartography {
+  display: grid;
+  height: 100dvh;
+  grid-template-rows: 3.25rem minmax(0, 1fr);
+  overflow: hidden;
+  background: #0f131c;
+}
+.cartography-bar {
+  position: relative;
+  z-index: 1300;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.65rem;
+  border-bottom: 1px solid #ffffff15;
+  background: #121620;
+}
+.cartography-tool {
+  display: inline-flex;
+  min-width: 2.4rem;
+  min-height: 2.4rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+  color: #eeedf3;
+  font-size: 0.8rem;
+}
+.cartography-tool:hover { background: #ffffff12; }
+.cartography-settings summary { list-style: none; }
+.cartography-settings summary::-webkit-details-marker { display: none; }
+.cartography-settings-body, .cartography-search {
   position: absolute;
-  inset: 3.5rem 0.5rem auto;
-  z-index: 610;
-  display: block;
-  max-height: min(68svh, 34rem);
+  z-index: 1250;
+  width: min(25rem, calc(100vw - 1.3rem));
+  max-height: min(75dvh, 36rem);
   overflow: auto;
+  padding: 0.8rem;
+  border: 1px solid #ffffff25;
+  border-radius: 0.65rem;
+  background: #121620;
+  box-shadow: 0 10px 25px #0006;
+}
+.cartography-settings-body { right: 0.65rem; top: calc(100% + 0.35rem); display: grid; gap: 0.85rem; }
+.cartography-workspace { position: relative; display: grid; min-height: 0; grid-template-columns: 15rem minmax(0, 1fr); }
+.cartography-nav { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0.8rem; border-right: 1px solid #ffffff15; background: #121620; }
+.cartography-nav-title { display: flex; align-items: center; justify-content: space-between; margin: 0.3rem 0.55rem 0.85rem; color: #b9bdca; font-size: 0.75rem; font-weight: 600; }
+.cartography-nav-close { display: none; }
+.cartography-nav-item, .cartography-nav-sub button {
+  display: flex;
+  width: 100%;
+  min-height: 2.35rem;
+  align-items: center;
+  gap: 0.65rem;
+  border-radius: 0.45rem;
+  padding: 0.4rem 0.55rem;
+  color: #dddde7;
+  text-align: left;
+  font-size: 0.875rem;
+}
+.cartography-nav-item:hover, .cartography-nav-sub button:hover { background: #ffffff10; }
+.cartography-nav button[aria-current="true"] { background: #a7487429; color: #ffd4eb; }
+.cartography-nav-sub { margin: 0.15rem 0 0.45rem 1.05rem; border-left: 1px solid #ffffff20; padding-left: 0.5rem; }
+.cartography-nav-sub button { min-height: 2rem; font-size: 0.8rem; }
+.cartography-viewport { position: relative; min-width: 0; min-height: 0; }
+.cartography-ocean, .cartography-ocean .leaflet-container { background: #01aac9; }
+.poster-cropped { clip-path: var(--poster-clip); }
+.cartography-tools {
+  position: absolute;
+  z-index: 1050;
+  top: 0.5rem;
+  left: 0.5rem;
+  display: flex;
+  border: 1px solid #ffffff20;
+  border-radius: 0.55rem;
   background: #151620;
 }
-@media (min-width: 1024px) {
-  .map-layout { grid-template-columns: minmax(15rem, 17rem) minmax(0, 1fr); }
-  .map-layout-wide { grid-template-columns: minmax(0, 1fr); }
-  .map-stage { grid-column: 2; grid-row: 1; }
-  .map-layout-wide .map-stage { grid-column: 1; }
-  .map-sidebar {
-    position: static;
-    display: block;
-    grid-column: 1;
-    grid-row: 1;
-    max-height: min(78svh, 55rem);
-    overflow: auto;
-  }
-  .map-sidebar-collapsed, .map-filters-toggle { display: none; }
+.cartography-search { left: 0.5rem; top: 3.45rem; }
+.cartography-mobile-only { display: none; }
+.cartography-feedback, .cartography-hint {
+  position: absolute;
+  z-index: 750;
+  left: 50%;
+  bottom: 0.65rem;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  transform: translateX(-50%);
+  border-radius: 0.45rem;
+  padding: 0.5rem 0.75rem;
+  background: #111827ed;
+  color: #f3f4f6;
+  text-align: center;
+  font-size: 0.8rem;
 }
-.map-stage .leaflet-bottom { z-index: 590; }
+.cartography-viewport:has(.tracker-point-sheet-visible) .cartography-feedback,
+.cartography-viewport:has(.tracker-point-sheet-visible) .cartography-hint { display: none; }
+@media (max-width: 767px) {
+  .cartography-workspace { grid-template-columns: minmax(0, 1fr); }
+  .cartography-nav { display: none; }
+  .cartography-nav-open {
+    position: absolute;
+    z-index: 1150;
+    inset: 0 auto 0 0;
+    display: block;
+    width: min(15rem, 80vw);
+    box-shadow: 10px 0 28px #0006;
+  }
+  .cartography-nav-close { display: grid; width: 2rem; height: 2rem; place-items: center; }
+  .cartography-mobile-only { display: inline-flex; }
+  .cartography-viewport [aria-label="Controles do mapa"] button { width: 2.35rem; height: 2.4rem; }
+}
+@media (max-width: 380px) {
+  .cartography-mobile-only span { display: none; }
+}
+.cartography-viewport:has(.tracker-map-full) .cartography-tools,
+.cartography-viewport:has(.tracker-map-full) .cartography-search { position: fixed; z-index: 1450; }
+.cartography-workspace:has(.tracker-map-full) .cartography-nav-open { z-index: 1500; }
+@media (max-width: 767px) {
+  .cartography-workspace:has(.tracker-map-full) .cartography-nav-open { position: fixed; top: 0; }
+}

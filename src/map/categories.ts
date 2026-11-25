@@ -14,7 +14,7 @@ export const groups = {
 };
 
 export const filterKinds = Object.values(groups).flatMap(({ kinds }) => kinds);
-export const initialKinds: string[] = [];
+export type GroupKey = keyof typeof groups;
 const groupFor = (kind: string) => Object.values(groups).find(({ kinds }) => kinds.includes(kind));
 const secondary = { label: "Missões secundárias", color: "#A78BFA", icon: Milestone };
 const fallback = { label: "Ponto", color: "#CBD5E1", icon: Binoculars };
@@ -24,10 +24,7 @@ export function categoryStyle(kind: string) {
   return groupFor(kind) ?? fallback;
 }
 
-export function categoryToggle(enabled: readonly string[], kinds: readonly string[], checked: boolean) {
-  return checked ? [...new Set([...enabled, ...kinds])] : enabled.filter((kind) => !kinds.includes(kind));
-}
-
-export function activeCategories(enabled: readonly string[], linkedKind?: string) {
-  return linkedKind ? [linkedKind] : enabled;
+export function kindsForSelection(group: GroupKey | null, kind?: string) {
+  if (!group) return [];
+  return kind && groups[group].kinds.includes(kind) ? [kind] : groups[group].kinds;
 }

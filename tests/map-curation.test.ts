@@ -3,7 +3,7 @@ import data from "../public/maps/locais.json";
 import { curatedMapPoints } from "@/easter-eggs/map";
 import { curatedPoints, missionStarts } from "@/map/curation";
 import { findMission } from "@/missions/catalog";
-import { activeCategories, categoryStyle, categoryToggle, initialKinds } from "@/map/categories";
+import { categoryStyle, kindsForSelection } from "@/map/categories";
 import type { RealPoint } from "@/map/real";
 
 it("retira negócios genéricos e veículos comuns, preservando vínculos, IDs e pontes acrobáticas", () => {
@@ -21,14 +21,13 @@ it("retira negócios genéricos e veículos comuns, preservando vínculos, IDs e
   const linked = curated.filter(({ missionId }) => missionId);
   expect(linked).toHaveLength(missionStarts.length);
   for (const point of linked) expect(findMission(point.missionId!)).toBeDefined();
-  expect(initialKinds).toEqual([]);
 });
 
 
-it("permite combinar categorias e isola a seleção temporária de um link", () => {
-  const enabled = categoryToggle(["card"], ["vehicle", "card"], true);
-  expect(enabled).toEqual(["card", "vehicle"]);
-  expect(activeCategories(enabled, "side-mission")).toEqual(["side-mission"]);
-  expect(categoryToggle(enabled, ["card"], false)).toEqual(["vehicle"]);
+it("abre limpo e limita a seleção à categoria ou à subcategoria ativa", () => {
+  expect(kindsForSelection(null)).toEqual([]);
+  expect(kindsForSelection("missions")).toEqual(["main-mission", "side-mission"]);
+  expect(kindsForSelection("missions", "side-mission")).toEqual(["side-mission"]);
+  expect(kindsForSelection("weapons")).toEqual(["weapon"]);
   expect(categoryStyle("main-mission").color).not.toBe(categoryStyle("side-mission").color);
 });

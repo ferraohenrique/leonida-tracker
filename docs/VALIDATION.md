@@ -116,3 +116,10 @@ Os tamanhos móveis foram emulados no Chromium com entrada por toque. Safari e i
 - Marcadores menores usam os ícones e cores do registro de categorias. Um selo de conclusão preserva a cor original. Grupos homogêneos recebem essa cor e os mistos usam tom neutro. O painel mobile abre por um botão sobre o mapa. Filtros recolhidos deixam a área do mapa livre.
 - Comparação de referências: State of Leonida retornou HTTP 403 e o MapGenie bloqueou a consulta automatizada. A organização foi implementada a partir dos requisitos da etapa.
 - Lint, 40 testes automatizados e build de produção passaram. No Chromium, conferi as larguras de 1440, 390 e 320 px, a base limpa, seleção individual e múltipla, subcategorias, cores e ícones, recolhimento do painel, estado encontrado e pendente, limpeza, recarga, link direto, popup sem mudança de zoom e rolagem por roda. A limpeza preservou a descoberta marcada. Trackpad e celular físicos ficaram fora da validação desta etapa.
+
+## Etapa 011.5 — Interface cartográfica própria
+
+- Chromium em 1440 × 900, 390 × 844 e 320 × 568. Confirmei um único menu, ausência de checkboxes na navegação, mapa limpo na abertura e na recarga mesmo com preferências antigas, seleção exclusiva por categoria/subcategoria, busca, links diretos, popup no desktop e painel no celular. O retorno à visão geral do site abre novamente a navegação do dashboard.
+- Inspecionei as capturas da base e dos detalhes. O território útil coube na visão geral, sem moldura branca, distorção ou rolagem vertical da página. Comparei a proporção do JPG e a posição de uma descoberta nas três larguras. O recorte é de exibição e mantém a transformação original.
+- Em Chromium, conferi roda, evento de roda com modificador de trackpad, pinça de toque emulada, restauração da vista e tela cheia. A seleção de ponto não alterou o zoom. Trackpad e celular físicos ficaram fora desta etapa.
+- Lint, 41 testes automatizados e build passaram. O JPG, a calibração local e as capturas permanecem fora do commit.
