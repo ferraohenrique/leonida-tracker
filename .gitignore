@@ -12,3 +12,7 @@ next-env.d.ts
 !.env.example
 .DS_Store
 npm-debug.log*
+
+# Pôster da Rockstar, para seleção local no navegador
+/Leonida_Map_Poster.jpg
+/Leonida_Map_Calibration.json

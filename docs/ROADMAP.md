@@ -14,7 +14,7 @@ Cada etapa começa com autorização do responsável pelo projeto. A sequência 
 | 008 — Alpha demonstrativa | Validar os fluxos do PRD com dados fictícios, revisar a interface e preparar a hospedagem. A publicação depende de autorização. |
 | 009 — Missões reais e campanha | Cadastrar missões verificadas, agrupar pelos cinco capítulos e acompanhar a cobertura e o progresso parcial. |
 | 010 — Troféus, platina, perdíveis e 100% | Verificar e incorporar os requisitos reais. |
-| 011 — Mapa real e pontos de interesse | Integrar base autorizada e pontos verificados. |
+| 011 — Mapa real e pontos de interesse | Integrar catálogo comunitário, colecionáveis e calibração. Grade disponível em qualquer ambiente, com sobreposição calibrada ao selecionar o JPG e as referências locais. Os pontos do jogo continuam em auditoria. |
 | 012 — Refinamento visual | Revisar a interface com os dados reais. |
 | 013 — PostgreSQL e Supabase | Preparar o banco e a migração dos dados. |
 | 014 — Autenticação e sincronização | Vincular o progresso a contas e sincronizar dispositivos. |

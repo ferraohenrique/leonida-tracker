@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>Grade de referência cartográfica</title>
+  <defs>
+    <pattern id="minor" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M16 0H0V16" fill="none" stroke="#302840" stroke-width="0.6"/>
+    </pattern>
+    <pattern id="major" width="128" height="128" patternUnits="userSpaceOnUse">
+      <rect width="128" height="128" fill="url(#minor)"/>
+      <path d="M128 0H0V128" fill="none" stroke="#544366" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+  <rect width="1024" height="1024" fill="#161626"/>
+  <rect width="1024" height="1024" fill="url(#major)" stroke="#69527a" stroke-width="2"/>
+</svg>

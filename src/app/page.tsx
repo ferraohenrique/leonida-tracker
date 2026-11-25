@@ -3,6 +3,7 @@ import { AchievementDashboard } from "@/components/achievement-dashboard";
 import { DashboardProgress } from "@/components/dashboard-progress";
 import { navigation } from "@/components/navigation";
 import { RealCampaignProgress } from "@/components/real-campaign-progress";
+import { ResetProgress } from "@/components/reset-progress";
 import { RecentActivities } from "@/components/recent-activities";
 
 const shortcuts = navigation.filter(({ href }) => href !== "/");
@@ -22,7 +23,7 @@ export default function Home() {
 
       <RealCampaignProgress />
       <AchievementDashboard />
-      <DashboardProgress />
+      <ResetProgress real />
 
       <div className="grid gap-5 xl:grid-cols-[3fr_2fr]">
         <section className="panel p-5" aria-labelledby="shortcuts-title">
@@ -39,9 +40,14 @@ export default function Home() {
 
         <div className="space-y-5">
           <RecentActivities real />
-          <RecentActivities />
+
         </div>
       </div>
+      <details className="panel space-y-4 p-4">
+        <summary className="cursor-pointer font-semibold">Modo demonstrativo · dados fictícios</summary>
+        <DashboardProgress />
+        <RecentActivities />
+      </details>
     </div>
   );
 }

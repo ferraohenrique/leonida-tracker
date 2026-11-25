@@ -5,6 +5,8 @@ import { useAchievements } from "@/achievements/context";
 import { completionGroups, requirements, type NumericRequirement, type Requirement } from "@/achievements/completion";
 import { checklistCount, progressValue, requirementPercent, validCount } from "@/achievements/progress";
 import { useMissionProgress, useProgress } from "@/progress/progress-context";
+import { mapItemsFor } from "@/map/real";
+import Link from "next/link";
 import { ProgressBar } from "./progress-bar";
 
 const number = new Intl.NumberFormat("pt-BR");
@@ -12,12 +14,12 @@ const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "USD
 const button = "min-h-11 rounded-lg border border-white/15 px-3 text-sm font-medium hover:bg-white/10 disabled:opacity-50";
 
 function NumericControls({ requirement, value }: { requirement: NumericRequirement; value: number }) {
-  const { ready, setValue } = useAchievements();
+  const { ready, saved, setValue } = useAchievements();
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const max = requirement.available ?? Number.MAX_SAFE_INTEGER;
   const step = requirement.step ?? 1;
-  if (requirement.kind === "distinct" && requirement.itemIds) return null;
+  if ((requirement.kind === "distinct" && requirement.itemIds) || saved.mapModes?.includes(requirement.id)) return null;
 
   function commit(raw: string) {
     const next = /^\d+$/.test(raw) ? validCount(Number(raw), max) : null;
@@ -55,6 +57,26 @@ function NumericControls({ requirement, value }: { requirement: NumericRequireme
   );
 }
 
+function MapCountControl({ id }: { id: string }) {
+  const { ready, saved, setMapCountMode } = useAchievements();
+  const active = saved.mapModes?.includes(id) ?? false;
+  const [confirm, setConfirm] = useState(false);
+  return <div className="mt-3 space-y-2 rounded-lg border border-white/10 p-3 text-sm">
+    <p>{active ? "A meta usa itens únicos marcados no mapa." : "A meta usa a contagem manual."} Valor manual salvo: {saved.values[id] ?? 0}.</p>
+    <p className="text-zinc-400">{mapItemsFor(id).length} posições rastreáveis da comunidade. As duas contagens ficam salvas separadamente.</p>
+    {confirm && <p role="status">Trocar para os itens encontrados pode reduzir a contagem aplicada à meta.</p>}
+    <div className="flex flex-wrap items-center gap-2">
+      <button className={button} type="button" disabled={!ready} onClick={() => {
+        if (!active && !confirm) { setConfirm(true); return; }
+        setMapCountMode(id, !active);
+        setConfirm(false);
+      }}>{active ? "Voltar à contagem manual" : confirm ? "Confirmar contagem por itens" : "Usar itens do mapa"}</button>
+      {confirm && <button className={button} type="button" onClick={() => setConfirm(false)}>Cancelar</button>}
+      <Link href="/colecionaveis" className="px-2 text-pink-300 underline">Ver colecionáveis</Link>
+    </div>
+  </div>;
+}
+
 function RequirementCard({ requirement, value }: { requirement: Requirement; value: number }) {
   const { ready, setValue } = useAchievements();
   const { showSpoilers } = useProgress();
@@ -83,7 +105,8 @@ function RequirementCard({ requirement, value }: { requirement: Requirement; val
           Confirmar {requirement.title}
         </label>
       ) : <NumericControls requirement={requirement} value={value} />}
-      <p className="mt-2 text-sm leading-relaxed text-zinc-300">{requirement.guidance}</p>
+      {showSpoilers && mapItemsFor(requirement.id).length > 0 && <MapCountControl id={requirement.id} />}
+      {showSpoilers && <p className="mt-2 text-sm leading-relaxed text-zinc-300">{requirement.guidance}</p>}
       {showSpoilers && <a className="mt-2 inline-block text-sm text-pink-300 underline" href={requirement.source}>Fonte da meta</a>}
     </li>
   );

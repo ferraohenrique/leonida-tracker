@@ -1,12 +1,16 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { mapItemsFor, mappedRequirementIds } from "@/map/real";
 import type { Requirement } from "./completion";
-import { achievementKey, emptyAchievements, parseAchievements, validCount, type AchievementProgress } from "./progress";
+import { achievementKey, emptyAchievements, parseAchievements, trophyIds, validCount, type AchievementProgress } from "./progress";
 
 interface ContextValue {
   ready: boolean;
   saved: AchievementProgress;
+  setMapItem: (requirement: string, id: string, completed: boolean) => void;
+  setMapCountMode: (requirement: string, enabled: boolean) => void;
+  reset: () => void;
   setTrophy: (id: string, value: boolean) => void;
   setValue: (requirement: Requirement, update: (value: number) => number) => void;
 }
@@ -44,6 +48,7 @@ export function AchievementProvider({ children }: { children: ReactNode }) {
   }, [saved]);
 
   function setTrophy(id: string, value: boolean) {
+    if (!trophyIds.has(id)) return;
     changed.current = true;
     setSaved((previous) => {
       if (!previous || previous.obtained.includes(id) === value) return previous;
@@ -60,15 +65,43 @@ export function AchievementProvider({ children }: { children: ReactNode }) {
     const maximum = requirement.kind === "boolean" ? 1 : requirement.available;
     changed.current = true;
     setSaved((previous) => {
-      if (!previous) return previous;
+      if (!previous || previous.mapModes?.includes(requirement.id)) return previous;
       const current = previous.values[requirement.id] ?? 0;
       const next = validCount(update(current), maximum);
       return next === null || next === current ? previous : { ...previous, values: { ...previous.values, [requirement.id]: next } };
     });
   }
 
+  function setMapItem(requirement: string, id: string, completed: boolean) {
+    if (!mapItemsFor(requirement).includes(id)) return;
+    changed.current = true;
+    setSaved((previous) => {
+      if (!previous) return previous;
+      const items = previous.items[requirement] ?? [];
+      if (items.includes(id) === completed) return previous;
+      return { ...previous, items: { ...previous.items, [requirement]: completed ? [...items, id] : items.filter((item) => item !== id) } };
+    });
+  }
+
+  function setMapCountMode(requirement: string, enabled: boolean) {
+    if (!mappedRequirementIds.includes(requirement)) return;
+    changed.current = true;
+    setSaved((previous) => {
+      if (!previous) return previous;
+      const modes = new Set(previous.mapModes);
+      if (enabled) modes.add(requirement);
+      else modes.delete(requirement);
+      return { ...previous, mapModes: [...modes] };
+    });
+  }
+
+  function reset() {
+    changed.current = true;
+    setSaved((previous) => previous && { ...emptyAchievements });
+  }
+
   return (
-    <Context.Provider value={{ ready: saved !== null, saved: saved ?? emptyAchievements, setTrophy, setValue }}>
+    <Context.Provider value={{ ready: saved !== null, saved: saved ?? emptyAchievements, setTrophy, setValue, setMapItem, setMapCountMode, reset }}>
       {saveFailed && <p role="status" className="bg-orange-300/10 px-4 py-2 text-sm text-orange-200">Não foi possível acessar o progresso de troféus e 100% no navegador.</p>}
       {children}
     </Context.Provider>

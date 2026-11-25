@@ -1,0 +1,264 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowUpRight, Focus, Gem, MapPin, Search } from "lucide-react";
+import { useAchievements } from "@/achievements/context";
+import { requirements } from "@/achievements/completion";
+import type { LatLngBoundsLiteral } from "leaflet";
+import { calibratePoster, posterDimensions, type Affine } from "@/map/calibration";
+import { useProgress } from "@/progress/progress-context";
+import { categoryNames, collectibleKinds, dataLicense, gtadbSource, mapItemsFor, mapSource, pointMatches, pointSource, type RealPoint } from "@/map/real";
+
+const RealCanvas = dynamic(() => import("./real-canvas"), { ssr: false, loading: () => <p role="status" className="panel p-5">Abrindo mapa…</p> });
+const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-sm hover:bg-white/10 disabled:opacity-50";
+const formatter = new Intl.NumberFormat("pt-BR");
+const decimals = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
+const posterScale = 4;
+const posterBounds: LatLngBoundsLiteral = [[-posterDimensions.height / posterScale, 0], [0, posterDimensions.width / posterScale]];
+
+interface PosterFrame {
+  url: string;
+  transform: Affine;
+}
+
+function positionOnPoster(point: RealPoint, transform: Affine) {
+  const { x, y } = transform(point);
+  if (x < 0 || y < 0 || x > posterDimensions.width || y > posterDimensions.height) return undefined;
+  return { ...point, x: x / posterScale, y: y / posterScale };
+}
+
+function useMapCatalog() {
+  const [points, setPoints] = useState<RealPoint[]>([]);
+  const [error, setError] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/maps/locais.json", { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json() as Promise<RealPoint[]>;
+      })
+      .then((data) => {
+        if (!Array.isArray(data)) throw new Error("Catálogo inválido");
+        setPoints(data);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setError(true);
+        setLoading(false);
+      });
+    return () => controller.abort();
+  }, [attempt]);
+
+  return { points, error, loading, retry: () => {
+    setError(false);
+    setLoading(true);
+    setAttempt((current) => current + 1);
+  } };
+}
+
+function LocalPoster({ active, onFrame }: { active: boolean; onFrame: (frame: PosterFrame | null) => void }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [url, setUrl] = useState("");
+  const [error, setError] = useState("");
+  const [calibrationError, setCalibrationError] = useState("");
+  const [verifiedImage, setVerifiedImage] = useState(false);
+  const [calibration, setCalibration] = useState<ReturnType<typeof calibratePoster> | null>(null);
+  useEffect(() => {
+    if (!file) return;
+    const objectUrl = URL.createObjectURL(file);
+    queueMicrotask(() => setUrl(objectUrl));
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
+
+  return <details className="panel p-4">
+    <summary className="cursor-pointer font-semibold">Visualizar pôster local</summary>
+    <p className="my-2 text-sm text-zinc-300">Selecione o JPG de 2.805 × 3.840. Para sobrepor marcadores, selecione também o JSON de calibração local. Créditos à Rockstar Games.</p>
+    <div className="grid gap-2 text-sm sm:grid-cols-2">
+      <label>Pôster JPG
+    <input type="file" accept="image/jpeg" aria-label="Selecionar pôster JPG" className="min-h-11 max-w-full text-sm"
+      onChange={(event) => {
+        setError("");
+        setVerifiedImage(false);
+        onFrame(null);
+        const image = event.target.files?.[0];
+        setUrl("");
+        setFile(image?.type === "image/jpeg" ? image : null);
+        if (image && image.type !== "image/jpeg") setError("Selecione um arquivo JPG.");
+      }} /></label>
+      <label>Calibração JSON
+        <input type="file" accept=".json,application/json" aria-label="Selecionar calibração JSON" className="block min-h-11 max-w-full"
+          onChange={async (event) => {
+            const file = event.target.files?.[0];
+            onFrame(null);
+            setCalibration(null);
+            setCalibrationError("");
+            if (!file) return;
+            try {
+              const result = calibratePoster(JSON.parse(await file.text()));
+              if (result.validation.rms > 12 || result.validation.max > 20) {
+                throw new Error("A calibração ultrapassa a tolerância de 12 px RMS ou 20 px de erro máximo.");
+              }
+              setCalibration(result);
+            } catch (error) {
+              setCalibrationError(error instanceof Error ? error.message : "Calibração inválida.");
+            }
+          }} />
+      </label>
+    </div>
+    {calibrationError && <p role="alert" className="text-orange-200">{calibrationError}</p>}
+    {calibration && <p role="status" className="my-2 text-sm text-zinc-300">Validação da calibração: {decimals.format(calibration.validation.rms)} px RMS · até {decimals.format(calibration.validation.max)} px.</p>}
+    {calibration && verifiedImage && <button type="button" className={button} onClick={() => onFrame(active ? null : { url, transform: calibration.transform })}>{active ? "Usar grade" : "Sobrepor marcadores no pôster"}</button>}
+    {error && <p role="alert" className="text-orange-200">{error}</p>}
+    {/* The file is private to this browser tab and Next's server cannot optimize it. */}
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    {url && <img hidden={active} src={url} alt="Pôster de Leonida da Rockstar Games" className="mt-2 h-auto max-h-[75svh] max-w-full rounded-lg object-contain"
+      onError={() => { setUrl(""); setError("O navegador não conseguiu abrir o JPG."); }}
+      onLoad={(event) => {
+        const image = event.currentTarget;
+        const matches = image.naturalWidth === posterDimensions.width && image.naturalHeight === posterDimensions.height;
+        setVerifiedImage(matches);
+        if (!matches) setError("As dimensões do arquivo diferem das dimensões de referência.");
+      }} />}
+  </details>;
+}
+
+export function RealMap({ collectibles = false }: { collectibles?: boolean }) {
+  const { points, error, loading, retry } = useMapCatalog();
+  const { showSpoilers } = useProgress();
+  const { saved, ready, setMapItem } = useAchievements();
+  const [hiddenKinds, setHiddenKinds] = useState<string[]>([]);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("all");
+  const [selectedId, setSelectedId] = useState("");
+  const [limit, setLimit] = useState(30);
+  const [expanded, setExpanded] = useState(false);
+  const [focusRequest, requestFocus] = useState(0);
+  const [frame, setFrame] = useState<PosterFrame | null>(null);
+
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("ponto");
+    if (id) queueMicrotask(() => setSelectedId(id));
+  }, []);
+
+  const available = useMemo(() => points.filter((point) => (!collectibles || collectibleKinds.has(point.kind)) && (showSpoilers || !point.spoiler)), [points, collectibles, showSpoilers]);
+  const counts = useMemo(() => {
+    const count = new Map<string, number>();
+    for (const { kind } of available) count.set(kind, (count.get(kind) ?? 0) + 1);
+    return [...count.entries()].sort(([a], [b]) => categoryNames[a].localeCompare(categoryNames[b], "pt-BR"));
+  }, [available]);
+  const found = useMemo(() => new Set(Object.entries(saved.items).flatMap(([requirement, ids]) => ids.filter((id) => mapItemsFor(requirement).includes(id)))), [saved.items]);
+  const filtered = useMemo(() => available.filter((point) => !hiddenKinds.includes(point.kind) && pointMatches(point, search) &&
+    (status === "all" || (point.track && (status === "found" ? found.has(point.id) : !found.has(point.id))))),
+  [available, hiddenKinds, search, status, found]);
+  const selected = filtered.find(({ id }) => id === selectedId);
+  const projected = useMemo(() => frame
+    ? filtered.flatMap((point) => {
+        const projectedPoint = positionOnPoster(point, frame.transform);
+        return projectedPoint ? [projectedPoint] : [];
+      }) : filtered, [filtered, frame]);
+  const canvasSelected = projected.find(({ id }) => id === selectedId);
+  const details = selected && (
+    <section aria-labelledby="real-point-title" className="panel min-w-0 p-4">
+      <h2 id="real-point-title" className="break-words text-lg font-semibold">{selected.name}</h2>
+      <p className="text-sm text-zinc-300">{categoryNames[selected.kind]}{selected.area && ` · ${selected.area}`}{selected.subtype && ` · ${selected.subtype}`}</p>
+      <p className="mt-2 text-sm text-orange-200">{selected.confidence === "approximate" ? "Posição aproximada da comunidade." : "Posição sem confirmação."}</p>
+      <p className="mt-2 text-sm text-zinc-400">Coordenadas da grade: {selected.x}, {selected.y}.</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <a className={button} href={pointSource(selected)}>Fonte · {selected.sourceId}<ArrowUpRight size={15} /></a>
+        {!collectibles && canvasSelected && <button className={button} type="button" onClick={() => requestFocus((value) => value + 1)}><Focus size={16} /> Centralizar ponto</button>}
+        {selected.evidence && <a className={button} href={selected.evidence}>Referência individual</a>}
+        {selected.track ? <button className={button} type="button" disabled={!ready} aria-pressed={found.has(selected.id)}
+          onClick={() => setMapItem(selected.track!, selected.id, !found.has(selected.id))}>
+          {found.has(selected.id) ? "Desmarcar encontrado" : "Marcar encontrado"}
+        </button> : <p className="self-center text-sm text-zinc-400">Ponto informativo</p>}
+      </div>
+    </section>
+  );
+
+  if (error) return <div className="panel p-4"><p role="alert">O catálogo local não pôde ser carregado.</p><button type="button" className={button} onClick={retry}>Tentar novamente</button></div>;
+  if (loading) return <p role="status" className="panel p-4">Carregando catálogo comunitário…</p>;
+
+  return <div className="space-y-4">
+    <p className="text-sm text-zinc-300">Dados da comunidade em uma grade cartográfica. Com spoilers ocultos, pontos de atividades e colecionáveis ficam fora da busca, dos marcadores e dos totais.</p>
+    {collectibles && showSpoilers && <Coverage points={available} found={found} />}
+    <div className={collectibles ? "space-y-4" : "grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_18rem]"}>
+      {!collectibles && <div className="min-w-0 space-y-3"><RealCanvas key={frame?.url ?? "grade"} points={projected} selected={canvasSelected} focusRequest={focusRequest} found={found}
+        onSelect={setSelectedId} image={frame ? { url: frame.url, bounds: posterBounds } : undefined} />
+        {frame && <p className="text-sm text-zinc-400">Pôster oficial da Rockstar Games · {formatter.format(projected.length)} pontos dentro da imagem.</p>}{details}</div>}
+      <aside aria-label="Busca e filtros" className="panel min-w-0 space-y-3 p-4">
+        <label className="flex items-center gap-2 text-sm font-semibold" htmlFor="map-search"><Search size={16} /> Buscar pontos</label>
+        <input id="map-search" className="min-h-11 w-full min-w-0 rounded-lg border border-white/20 bg-[#101119] px-3 text-sm"
+          placeholder="Nome, categoria ou região" value={search} onChange={(event) => { setSearch(event.target.value); setLimit(30); }} />
+        <div>
+          <label className="block text-sm" htmlFor="map-status">Estado</label>
+          <select id="map-status" value={status} onChange={(event) => { setStatus(event.target.value); setLimit(30); }}
+            className="mt-1 min-h-11 w-full rounded-lg border border-white/20 bg-[#101119] px-2">
+            <option value="all">Todos</option><option value="pending">Pendentes</option><option value="found">Concluídos</option>
+          </select>
+        </div>
+        <button type="button" className={button} aria-expanded={expanded} aria-controls="real-map-categories" onClick={() => setExpanded(!expanded)}>Categorias</button>
+        <div id="real-map-categories" hidden={!expanded}>
+          <div className="flex flex-wrap gap-2">
+            <button className={button} type="button" onClick={() => { setHiddenKinds([]); setLimit(30); }}>Selecionar todas</button>
+            <button className={button} type="button" onClick={() => setHiddenKinds(counts.map(([kind]) => kind))}>Ocultar todas</button>
+          </div>
+          <fieldset className="my-2 max-h-52 overflow-y-auto">
+            <legend className="sr-only">Categorias de pontos</legend>
+            {counts.map(([kind, count]) => <label key={kind} className="flex min-h-11 items-center gap-2 text-sm">
+              <input type="checkbox" className="size-5 accent-pink-400" checked={!hiddenKinds.includes(kind)} onChange={(event) => {
+                setLimit(30);
+                setHiddenKinds((current) => event.target.checked ? current.filter((value) => value !== kind) : [...current, kind]);
+              }} />
+              {categoryNames[kind]} ({formatter.format(count)})
+            </label>)}
+          </fieldset>
+        </div>
+        <p role="status" className="text-sm text-zinc-300">{formatter.format(filtered.length)} {filtered.length === 1 ? "ponto visível" : "pontos visíveis"}</p>
+        {filtered.length === 0 && <p className="text-sm text-zinc-400">Nenhum ponto com os filtros atuais.</p>}
+        <ul aria-label="Pontos visíveis" className="max-h-[25rem] space-y-1 overflow-y-auto">
+          {filtered.slice(0, limit).map((point) => <li key={point.id} className="flex items-center gap-1">
+            <button type="button" aria-pressed={point.id === selectedId} onClick={() => setSelectedId(point.id)}
+              className="flex min-h-11 flex-1 items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-white/10 aria-pressed:bg-pink-300/15">
+              {collectibleKinds.has(point.kind) ? <Gem size={15} className="shrink-0 text-pink-300" /> : <MapPin size={15} className="shrink-0 text-violet-300" />}
+              <span className="min-w-0 break-words">{point.name}{found.has(point.id) && " ✓"}</span>
+            </button>
+            {collectibles && <Link className={button} href={`/mapa?ponto=${encodeURIComponent(point.id)}`} aria-label={`Localizar ${point.name} no mapa`}><MapPin size={16} /></Link>}
+          </li>)}
+        </ul>
+        {filtered.length > limit && <button className={button} type="button" onClick={() => setLimit((current) => current + 30)}>Mostrar mais</button>}
+      </aside>
+      {collectibles && details}
+    </div>
+    {!collectibles && <LocalPoster active={Boolean(frame)} onFrame={setFrame} />}
+    <p className="text-sm text-zinc-400">Dados adaptados de <a className="text-pink-300 underline" href={mapSource}>Open GTA 6 Map, fbritoferreira e colaboradores</a>  e de <a className="text-pink-300 underline" href={gtadbSource}>gtadb.org e colaboradores</a> sob <a className="text-pink-300 underline" href={dataLicense}>CC BY 4.0</a>. Categorias traduzidas, registros duplicados filtrados e imagens omitidas.</p>
+  </div>;
+}
+
+function Coverage({ points, found }: { points: RealPoint[]; found: ReadonlySet<string> }) {
+  const categories = new Map<string, { total: number; found: number }>();
+  for (const point of points) {
+    const count = categories.get(point.kind) ?? { total: 0, found: 0 };
+    count.total++;
+    if (found.has(point.id)) count.found++;
+    categories.set(point.kind, count);
+  }
+  return <section aria-labelledby="coverage-title" className="panel space-y-3 p-4">
+    <h2 id="coverage-title" className="text-lg font-semibold">Cobertura e metas de 100%</h2>
+    <p className="text-sm text-zinc-300">As contagens do mapa representam cobertura parcial ou ainda em auditoria. As metas de 100% podem exigir uma quantidade diferente do total disponível no jogo.</p>
+    <ul className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+      {[...categories].map(([kind, count]) => <li key={kind} className="rounded-lg border border-white/10 p-2">{categoryNames[kind]} · {count.found} encontrados / {count.total} cadastrados</li>)}
+      <li className="rounded-lg border border-white/10 p-2">Flamingos · posições cadastradas: 0</li>
+    </ul>
+    <ul className="space-y-1 text-sm text-zinc-300">
+      {requirements.filter(({ id }) => ["stunts", "meditation", "flamingos", "smash-and-grabs", "waink-locations"].includes(id)).map((requirement) =>
+        <li key={requirement.id}>{requirement.title}: meta {requirement.target}{"available" in requirement && requirement.available ? ` · ${requirement.available} disponíveis na referência` : " · total indisponível"}</li>)}
+    </ul>
+    <Link href="/progresso" className={button}>Conferir metas e escolher a forma de contagem</Link>
+  </section>;
+}

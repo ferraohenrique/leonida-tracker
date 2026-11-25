@@ -146,3 +146,9 @@ body {
 .tracker-pin-completed .tracker-pin-check {
   display: grid;
 }
+
+.real-map-grid { background-color: #10101b; }
+.real-map-grid .tracker-pin-button { width: 44px; height: 44px; }
+.real-map-grid .real-map-cluster { background: #563661; color: #fff; }
+.real-map-grid .real-map-item { background: #633353; color: #fbcfe8; }
+.real-map-grid .real-map-place { background: #373059; color: #ddd6fe; }

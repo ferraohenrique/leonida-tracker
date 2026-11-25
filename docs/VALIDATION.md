@@ -77,3 +77,16 @@ Lint sem avisos, 19 testes com Vitest e build de produção passaram. No Chromiu
 Foram adicionados 55 troféus PS5, 35 linhas de conclusão e 14 alertas reais. O armazenamento de conquistas e valores usa `leonida-tracker:achievements` na versão 1. Os IDs e as chaves anteriores são preservados. Consulte as auditorias de [troféus](TROPHY-AUDIT.md), [conclusão](COMPLETION-AUDIT.md) e [perdíveis](MISSABLES-AUDIT.md).
 
 Lint sem avisos, build de produção e 26 testes unitários passaram. No Chromium em 1440, 390 e 320 px, conferi os quatro filtros de troféus, busca com spoiler oculto, referência individual PS5, alternância de alertas, alteração e recarga de metas, vínculo da história ao checklist, saturação da barra acima do mínimo, rejeição de edições inválidas, confirmação manual de troféu e preservação dos dados anteriores. A validação foi local com larguras emuladas, sem conexão com PSN ou teste em aparelho físico.
+
+## Etapa 011 — Catálogo cartográfico e colecionáveis
+
+| Verificação | Resultado em 25/11/2026 |
+| --- | --- |
+| Lint, testes e build | `npm run lint`, `npm test` e `npm run build` passaram. Os 31 testes do Vitest incluem integridade dos IDs, categorias e coordenadas, conversão dos eixos, afim sintética com referência reservada, agrupamento, busca e reconciliação. |
+| Importação | Nova execução com as revisões fixadas preservou os SHA-256 dos três arquivos gerados. Foram lidos 10.104 registros e geradas 5.649 posições. |
+| Alinhamento local | `node scripts/calibrate-map.mjs Leonida_Map_Calibration.json` calculou 3,27 px RMS e 4,43 px máximos em quatro áreas costeiras separadas. A calibração mede consistência cartográfica. Precisão individual no jogo e referências de interior permanecem em auditoria. |
+| Chromium local | Larguras de 1440, 390 e 320 px. Grade com e sem arquivos selecionados, JPG e calibração carregados localmente, calibração inválida, troca das bases, zoom, agrupamento, arraste com mouse, gesto de pinça emulado, seleção por teclado, filtros, busca e link direto da página de colecionáveis. |
+| Integração no navegador | Marcação e recarga, filtro de concluídos, sigilo visual da busca, dos detalhes e dos links diretos, alternância de item único para contagem manual, atualização do dashboard e confirmação/cancelamento do reset com preservação da preferência de spoilers. Sem transbordamento horizontal ou erro de JavaScript nas larguras testadas. |
+| Desempenho e distribuição | Catálogo de 1.412.753 bytes e 158.180 bytes em uma medição gzip local. Busca e agrupamento em memória, marcadores restritos à região visível, 30 resultados listados por vez. A imagem é opcional. A versão impressa de 5.775 × 7.900 ficou fora do fluxo. Nenhum benchmark em dispositivo físico foi executado. |
+
+Os tamanhos móveis foram emulados no Chromium com entrada por toque. Safari e iPhone físico não foram testados. O pôster e o JSON de referência permanecem locais e ignorados pelo Git. Consulte as [limitações de calibração](MAP-CALIBRATION.md) e a [auditoria de cobertura](COLLECTIBLES-AUDIT.md).

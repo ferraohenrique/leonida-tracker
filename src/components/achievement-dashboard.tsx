@@ -4,12 +4,15 @@ import Link from "next/link";
 import { useAchievements } from "@/achievements/context";
 import { requirements } from "@/achievements/completion";
 import { checklistCount, platinumCounts } from "@/achievements/progress";
-import { useMissionProgress } from "@/progress/progress-context";
+import { useMissionProgress, useProgress } from "@/progress/progress-context";
+import { mapItemsFor } from "@/map/real";
 import { ProgressBar } from "./progress-bar";
 
 export function AchievementDashboard() {
   const { saved, ready } = useAchievements();
   const missionProgress = useMissionProgress();
+  const { showSpoilers } = useProgress();
+  const foundItems = new Set(Object.entries(saved.items).flatMap(([requirement, ids]) => ids.filter((id) => mapItemsFor(requirement).includes(id)))).size;
   const platinum = platinumCounts(saved.obtained);
   const completed = checklistCount(saved, new Set(missionProgress.completedIds));
 
@@ -33,8 +36,8 @@ export function AchievementDashboard() {
       </section>
       <section className="panel p-5" aria-labelledby="dashboard-real-collectibles">
         <h2 id="dashboard-real-collectibles" className="text-xl font-bold">Colecionáveis</h2>
-        <p className="mt-2 text-zinc-300">Catálogo individual real indisponível.</p>
-        <p className="mt-2 text-sm text-zinc-400">As metas agregadas estão no checklist de 100%. O mapa mantém os colecionáveis fictícios identificados.</p>
+        <p className="mt-2 text-zinc-300">{showSpoilers && ready ? `${foundItems} ${foundItems === 1 ? "item encontrado" : "itens encontrados"} no mapa` : "Catálogo comunitário em auditoria."}</p>
+        <Link href="/colecionaveis" className="mt-3 inline-flex min-h-11 items-center text-sm text-pink-300 underline">Abrir colecionáveis</Link>
       </section>
     </div>
   );

@@ -30,7 +30,7 @@ O Leonida Tracker é um projeto de aprendizado e portfólio para criar uma plata
 
 ## Estado atual
 
-A **Alpha** combina o catálogo demonstrativo original com uma seleção verificada de missões de GTA VI. Em **Missões** e **Guia da campanha**, acompanhe as entradas reais agrupadas pelos cinco capítulos. O indicador real usa somente as principais cadastradas e apresenta uma contagem parcial. A platina no PS5 e as 35 metas de 100% têm acompanhamento real por confirmação manual. O mapa e os colecionáveis individuais continuam demonstrativos. O MVP publicável depende do catálogo verificado, dos requisitos reais de progresso e de uma base cartográfica correspondente e autorizada.
+A **Alpha** combina o catálogo demonstrativo original com uma seleção verificada de missões de GTA VI. Em **Missões** e **Guia da campanha**, acompanhe as entradas reais agrupadas pelos cinco capítulos. O indicador real usa somente as principais cadastradas e apresenta uma contagem parcial. A platina no PS5 e as 35 metas de 100% têm acompanhamento real por confirmação manual. O mapa e a página de colecionáveis usam um catálogo comunitário auditado, com a ilha fictícia disponível no modo demonstrativo. O MVP publicável depende do catálogo verificado, dos requisitos reais de progresso e de uma base cartográfica correspondente e autorizada.
 
 
 A Etapa 005 conecta o dashboard a um catálogo fictício. Use **Missões**, **Guia da campanha**, **Guia de platina** e **Conclusão 100%** para marcar entradas e conferir o resultado nas barras e nas atividades recentes. Os percentuais demonstrativos usam esse catálogo. Nas rotas de missões e campanha, abra **Guia e checklist demonstrativos** para acessar as marcações anteriores.
@@ -39,7 +39,7 @@ A Etapa 006 acrescenta guias demonstrativos para missões, campanha, perdíveis,
 
 A Etapa 007 acrescenta um mapa interativo com base SVG fictícia, filtros e uma lista acessível de pontos. O mapa compartilha as marcações com o dashboard e os checklists.
 
-Em **Visão geral**, escolha **Reiniciar progresso** e confirme para apagar as marcações e o histórico do catálogo demonstrativo. A preferência de spoilers é preservada.
+Em **Visão geral**, escolha **Reiniciar progresso real** ou abra **Modo demonstrativo** para reiniciar somente as marcações de exemplo. Os dois fluxos pedem confirmação e preservam a preferência de spoilers.
 
 A Etapa 010 inclui 55 troféus de PS5, 35 metas de conclusão e 14 alertas de perdíveis. A platina conta os outros 54 troféus, e a proporção de 100% na interface mede as metas cumpridas no checklist. As novas marcações usam a chave versionada `leonida-tracker:achievements`. O troféu sempre depende da confirmação manual.
 
@@ -90,3 +90,10 @@ A importação pode iniciar um deploy automaticamente. Configure a proteção de
 - Adicione cada ponto em `src/map/points.ts`, com um `id` próprio e um `entryId` já cadastrado no catálogo. O título, a descrição, a categoria e o progresso vêm da entrada associada. Use `kind: "demo"` para exemplos e inclua a fonte ao cadastrar um ponto verificado.
 - As coordenadas são medidas a partir do canto superior esquerdo do SVG. `x` cresce para a direita e `y` para baixo. O Leaflet recebe `[-y, x]` em `CRS.Simple`, com limites derivados das dimensões da imagem.
 - Marque `locationSpoiler` se o próprio local revelar informação. Com spoilers ocultos, esse ponto fica fora do mapa, da lista e da contagem. Essa proteção atua na interface. Os dados do mapa continuam no código recebido pelo navegador.
+
+
+## Mapa e colecionáveis
+
+Em **Mapa interativo**, pesquise por nome, categoria ou região, selecione um ponto e marque os itens rastreáveis. **Colecionáveis** reúne cobertura e metas de referência. Em **Conclusão 100%**, escolha por meta entre contagem manual e itens únicos do mapa. As duas contagens ficam salvas e a troca é reversível.
+
+O SVG da grade funciona sem o pôster. Para visualizar a imagem oficial localmente, selecione `Leonida_Map_Poster.jpg` em **Visualizar pôster local**. Selecione também `Leonida_Map_Calibration.json` para sobrepor os pontos. Os dois arquivos locais são ignorados pelo Git. Consulte os procedimentos de [importação e auditoria](docs/MAP-AUDIT.md), [calibração do pôster](docs/MAP-CALIBRATION.md), [colecionáveis](docs/COLLECTIBLES-AUDIT.md) e [créditos das fontes](docs/THIRD-PARTY-LICENSES.md).

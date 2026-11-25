@@ -1,3 +1,4 @@
+import { mapItemsFor, mappedRequirementIds } from "@/map/real";
 import { requirements, type Requirement } from "./completion";
 import { trophies } from "./trophies";
 
@@ -6,10 +7,11 @@ export interface AchievementProgress {
   obtained: string[];
   values: Record<string, number>;
   items: Record<string, string[]>;
+  mapModes?: string[];
 }
 
 export const emptyAchievements: AchievementProgress = { obtained: [], values: {}, items: {} };
-const trophyIds = new Set(trophies.map(({ id }) => id));
+export const trophyIds = new Set(trophies.map(({ id }) => id));
 
 export function validCount(input: unknown, maximum = Number.MAX_SAFE_INTEGER): number | null {
   return typeof input === "number" && Number.isSafeInteger(input) && input >= 0 && input <= maximum
@@ -21,6 +23,10 @@ export function progressValue(requirement: Requirement, saved: AchievementProgre
   if (requirement.kind === "distinct" && requirement.itemIds) {
     const allowed = new Set(requirement.itemIds);
     return new Set((saved.items[requirement.id] ?? []).filter((id) => allowed.has(id))).size;
+  }
+  if (saved.mapModes?.includes(requirement.id)) {
+    const allowed = mapItemsFor(requirement.id);
+    return new Set((saved.items[requirement.id] ?? []).filter((id) => allowed.includes(id))).size;
   }
   const max = requirement.kind === "boolean" ? 1 : requirement.available;
   return validCount(saved.values[requirement.id], max) ?? 0;
@@ -44,6 +50,12 @@ function object(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 }
 
+function mapItemHistory(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  // Keep retired source IDs dormant so a later catalog revision can restore their marks.
+  return [...new Set(value.filter((id) => typeof id === "string" && /^open:(locations|places):[a-z0-9-]+$/i.test(id)))];
+}
+
 export function parseAchievements(raw: string | null): AchievementProgress {
   if (!raw) return emptyAchievements;
   try {
@@ -64,9 +76,13 @@ export function parseAchievements(raw: string | null): AchievementProgress {
         continue;
       }
 
+      if (Array.isArray(savedItems[requirement.id])) items[requirement.id] = mapItemHistory(savedItems[requirement.id]);
       const value = validCount(savedValues[requirement.id], requirement.kind === "boolean" ? 1 : requirement.available);
       if (value !== null) values[requirement.id] = value;
     }
+
+    const tracked = savedItems.collection;
+    if (Array.isArray(tracked)) items.collection = mapItemHistory(tracked);
 
     return {
       obtained: Array.isArray(record.obtained)
@@ -74,6 +90,7 @@ export function parseAchievements(raw: string | null): AchievementProgress {
         : [],
       values,
       items,
+      ...(Array.isArray(record.mapModes) && { mapModes: [...new Set(record.mapModes.filter((id) => mappedRequirementIds.includes(id)))] }),
     };
   } catch {
     return emptyAchievements;
