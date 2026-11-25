@@ -106,3 +106,7 @@ Em **Easter Eggs**, explore a galeria por subcategoria, confirmação e estado d
 ### Testar pela rede local
 
 Execute `npm run dev -- --hostname 0.0.0.0` para permitir conexões de outro dispositivo na sua rede. Nesse dispositivo, abra o endereço IP do computador na porta exibida e vá para `/mapa`. O servidor de desenvolvimento fornece os dois arquivos locais a quem tiver acesso a essa instância. Use uma rede de confiança.
+
+### Navegar no mapa
+
+Use a roda sobre o mapa ou os botões para ajustar o zoom. Em telas de toque, use a pinça. Selecione um marcador para ver os detalhes na mesma escala e use **Centralizar ponto** para deslocar a vista. As categorias e os filtros de estado são salvos no navegador. Estabelecimentos genéricos ficam no catálogo de auditoria. As correspondências de missões usam a mesma marcação do checklist. [Curadoria e cobertura](docs/MAP-AUDIT.md#etapa-0113--curadoria-da-interface-principal)

@@ -153,3 +153,39 @@ body {
 .real-map-grid .real-map-item { background: #633353; color: #fbcfe8; }
 .real-map-grid .real-map-place { background: #373059; color: #ddd6fe; }
 .real-map-grid .real-map-egg { background: #50370d; border-color: #fcd34d; color: #fde68a; }
+
+.leaflet-container.tracker-map-full {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100%;
+  height: 100dvh;
+  border-radius: 0;
+}
+.tracker-point-sheet { display: none; }
+.tracker-point-popup .leaflet-popup-content-wrapper,
+.tracker-point-popup .leaflet-popup-tip {
+  background: #191924;
+  color: #fafafa;
+}
+.tracker-point-popup .leaflet-popup-content { margin: 0.75rem; }
+.tracker-point-popup .leaflet-popup-content p { margin: 0.35rem 0; }
+.tracker-point-popup .leaflet-popup-content a { color: #f9a8d4; }
+.tracker-point-sheet-visible {
+    position: absolute;
+    z-index: 550;
+    inset: auto 0.5rem 0.5rem;
+    display: block;
+    overflow: auto;
+    overscroll-behavior: contain;
+    max-height: 50%;
+    padding: 0.625rem;
+    border: 1px solid #52525b;
+    border-radius: 0.75rem;
+    background: #191924;
+    color: #fafafa;
+}
+@media (min-width: 1280px) {
+  .map-filter-panel > summary { display: none; }
+}
+.real-map-grid .leaflet-map-pane { z-index: 520; }

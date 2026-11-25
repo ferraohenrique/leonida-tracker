@@ -26,6 +26,8 @@ export interface RealPoint {
   track?: string;
   evidence?: string;
   egg?: EasterEgg;
+  missionId?: string;
+  instructions?: string;
 }
 
 export function pointSource(point: RealPoint) {
@@ -35,7 +37,7 @@ export function pointSource(point: RealPoint) {
 }
 
 export const categoryNames: Readonly<Record<string, string>> = {
-  shop: "Lojas", safehouse: "Refúgios", food: "Alimentação", building: "Edifícios", gang: "Gangues",
+  "main-mission": "Missões principais", "side-mission": "Missões secundárias", missable: "Perdíveis", shop: "Lojas", safehouse: "Refúgios", food: "Alimentação", building: "Edifícios", gang: "Gangues",
   transport: "Transporte", leisure: "Lazer", civic: "Serviços públicos", bank: "Bancos", store: "Varejo",
   fence: "Receptadores", card: "Cartas", package: "Pacotes escondidos", event: "Eventos", payday: "Trabalhos",
   smash: "Smash ’N’ Grabs", race: "Corridas", arcade: "Fliperamas", vehicle: "Veículos", weapon: "Armas",

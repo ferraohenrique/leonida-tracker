@@ -43,7 +43,15 @@ export function EasterEggDetails({ egg, showSpoilers, inMap = false }: {
     ["Local", egg.location], ["Horário", egg.time], ["Clima", egg.weather], ["Personagem", egg.character],
     ["Capítulo", egg.chapter], ["Pré-requisitos", egg.prerequisites],
   ];
-  return <section className="panel min-w-0 space-y-3 border-amber-300/25 p-4" aria-labelledby={headingId}>
+  const actions = (
+    <div className="flex flex-wrap gap-2">
+      {canMarkEgg(egg) && <button type="button" className={button} disabled={!ready} aria-pressed={found}
+        onClick={() => setEggFound(egg.id, !found)}>{found ? "Desmarcar descoberta" : "Marcar descoberta"}</button>}
+      {egg.map && !inMap && <Link className={button} href={eggMapHref(egg.id)}><MapPin size={16} aria-hidden="true" /> Localizar no mapa</Link>}
+      {!showSpoilers && <button type="button" className={button} onClick={() => toggleEggReveal(egg.id)}><Eye size={16} aria-hidden="true" /> Ocultar descoberta</button>}
+    </div>
+  );
+  return <section className={inMap ? "min-w-0 space-y-2 p-2" : "panel min-w-0 space-y-3 border-amber-300/25 p-4"} aria-labelledby={headingId}>
     <div className="flex items-start gap-2">
       <Egg size={20} className="mt-0.5 shrink-0 text-amber-300" aria-hidden="true" />
       <div className="min-w-0">
@@ -52,6 +60,7 @@ export function EasterEggDetails({ egg, showSpoilers, inMap = false }: {
         <p className="text-sm text-zinc-300">{eggStatuses[egg.status]} · Spoiler {egg.spoiler}</p>
       </div>
     </div>
+    {inMap && actions}
     <p className="text-sm leading-relaxed text-zinc-200">{egg.description}</p>
     {egg.instructions && <p className="text-sm leading-relaxed text-zinc-200"><strong>Como encontrar</strong> {egg.instructions}</p>}
     {conditions.some(([, value]) => value !== undefined) && <dl className="grid gap-1 text-sm">
@@ -60,12 +69,7 @@ export function EasterEggDetails({ egg, showSpoilers, inMap = false }: {
       </div>)}
     </dl>}
     {!egg.map && <p className="text-sm text-amber-200">Sem coordenadas verificadas para um marcador.</p>}
-    <div className="flex flex-wrap gap-2">
-      {canMarkEgg(egg) && <button type="button" className={button} disabled={!ready} aria-pressed={found}
-        onClick={() => setEggFound(egg.id, !found)}>{found ? "Desmarcar descoberta" : "Marcar descoberta"}</button>}
-      {egg.map && !inMap && <Link className={button} href={eggMapHref(egg.id)}><MapPin size={16} aria-hidden="true" /> Localizar no mapa</Link>}
-      {!showSpoilers && <button type="button" className={button} onClick={() => toggleEggReveal(egg.id)}><Eye size={16} aria-hidden="true" /> Ocultar descoberta</button>}
-    </div>
+    {!inMap && actions}
     <p className="text-xs text-zinc-400">Fontes consultadas em {verificationDate}</p>
     <ul className="space-y-1 break-words text-sm">
       {egg.sources.map(({ label, url }) => <li key={url}><a href={url} className="text-pink-300 underline">{label}</a></li>)}

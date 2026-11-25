@@ -74,3 +74,37 @@ Para adicionar pontos, confira licença, procedência, tipo, coordenada, possív
 | `vehicle` | 386 |
 | `waink` | 98 |
 | `weapon` | 103 |
+
+## Etapa 011.3 — Curadoria da interface principal
+
+O arquivo de importação conserva os 5.649 registros da Etapa 011. A camada anterior exibia até 5.625 pontos com spoilers e todas as categorias liberados, incluindo cinco Easter Eggs curados. O novo recorte tem 1.921 pontos, incluídos seis marcadores de início de missão. A seleção inicial prioriza missões, veículos especiais, armas, colecionáveis e segredos. A preferência de spoilers continua limitando os pontos visíveis.
+
+| Grupo | Total | Distribuição |
+| --- | ---: | --- |
+| Missões | 6 | 5 principais, 1 secundária |
+| Veículos especiais | 108 | 108 registros Standout com posição rotulada como comunitária |
+| Armas e equipamentos | 36 | 36 posições de obtenção registradas no catálogo |
+| Colecionáveis | 932 | 446 cartas, 140 pacotes, 6 garrafas, 77 meteoritos, 6 tesouros, 92 revistas, 62 artes de rua, 5 murais, 98 WAiNK, 0 flamingos |
+| Atividades e desafios | 649 | 54 corridas, 51 fliperamas, 36 locais de pesca, 9 de caça, 96 cofres, 130 saltos, 201 passagens sob pontes, 40 voos de faca e 32 saltos BASE |
+| Easter Eggs e segredos | 5 | 5 posições da auditoria de Easter Eggs |
+| Perdíveis | 1 | Meditação introdutória |
+| Troféus e requisitos de 100% | 184 | 9 meditações, 33 Smash ’N’ Grabs, 100 cestas e 42 contrarrelógios de drone |
+
+A busca e os filtros do mapa principal deixam de incluir lojas, alimentação, hospedagem, serviços, bancos, pontos geográficos, edifícios, rodovias, pontes de trânsito e veículos comuns. Permanecem as passagens sob pontes que contam como acrobacias. Cofres, trechos de corrida e outros pontos ficam vinculados apenas ao progresso que já possuíam. A caça indica locais úteis e continua com a classificação de confiança da fonte. Nenhuma posição nova de flamingos foi verificada.
+
+A classe comunitária Standout descreve versões especiais com aparição de referência. O rótulo não determina raridade oficial, exclusividade, perda permanente ou disponibilidade desde o início do jogo. Foram excluídos spawns genéricos, encomendas sem vínculo específico com a posição e Standouts sem confiança declarada. Pontos de arma são pickups comunitários. Lojas e registros sem uma arma identificada ficaram de fora. A validação individual das condições de obtenção e dos veículos que dependem de missão continua pendente. [GTABase, veículos Standout](https://www.gtabase.com/gta-6/map/?feature=standout-vehicle) · [GamesRadar+, obtenção e registro de armas](https://www.gamesradar.com/games/grand-theft-auto/gta-6-weapon-ownership-explained/)
+
+### Vínculos de missões
+
+| Missão | Local do início ou ativação | Evidência |
+| --- | --- | --- |
+| Recalibration | Casa de Jason | [Guia do PowerPyx](https://www.powerpyx.com/gta-6-recalibration-talk-to-lucia-walkthrough/) |
+| Home Sweet Home | Casa de Jason | [Guia do PowerPyx](https://www.powerpyx.com/gta-6-home-sweet-home-walkthrough/) |
+| What’s in the Bag? | Starlet Motel | [Guia do PowerPyx](https://www.powerpyx.com/gta-6-whats-in-the-bag-walkthrough/) |
+| Just Moved In | Starlet Motel | [Guia do PowerPyx](https://www.powerpyx.com/gta-6-just-moved-in-walkthrough/) |
+| Coffee Break | Starlet Motel | [Guia do PowerPyx](https://www.powerpyx.com/gta-6-coffee-break-walkthrough/) |
+| Search for the Skunk Ape | Um dos cartazes, no bar Skeeter’s | [Guia do PowerPyx](https://www.powerpyx.com/gta-6-search-for-the-skunk-ape-walkthrough/) |
+
+O guia estabelece o local de início e o Open fornece a posição comunitária do imóvel. No caso de Kirk, o ponto registra a pista inicial, e o guia explica a ligação e o encontro posterior. O restante do catálogo de missões aguarda vínculo entre um local de início verificável e uma posição no mapa. A opção inicial de meditação usa a casa de Jason como referência, com condição de capítulo registrada no guia. [PowerPyx, meditações](https://www.powerpyx.com/gta-6-all-meditation-spot-locations/)
+
+A consulta a State of Leonida retornou HTTP 403. Nenhum recurso desse site entrou na implementação.
