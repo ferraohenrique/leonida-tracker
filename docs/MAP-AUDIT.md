@@ -108,3 +108,8 @@ A classe comunitária Standout descreve versões especiais com aparição de ref
 O guia estabelece o local de início e o Open fornece a posição comunitária do imóvel. No caso de Kirk, o ponto registra a pista inicial, e o guia explica a ligação e o encontro posterior. O restante do catálogo de missões aguarda vínculo entre um local de início verificável e uma posição no mapa. A opção inicial de meditação usa a casa de Jason como referência, com condição de capítulo registrada no guia. [PowerPyx, meditações](https://www.powerpyx.com/gta-6-all-meditation-spot-locations/)
 
 A consulta a State of Leonida retornou HTTP 403. Nenhum recurso desse site entrou na implementação.
+
+
+## Atualização 011.6
+
+A [auditoria individual de dados](MAP-DATA-AUDIT.md) substitui as contagens da Etapa 011.3 para missões e flamingos. São 37 missões com 38 vínculos e 54 posições reclassificadas como flamingos. O formato bruto dos pontos e a base cartográfica permanecem os mesmos.

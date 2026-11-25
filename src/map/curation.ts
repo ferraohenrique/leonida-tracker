@@ -3,17 +3,28 @@ import type { RealPoint } from "./real";
 
 import { filterKinds } from "./categories";
 
-const house = "open:locations:safehouse-001";
-const motel = "open:locations:safehouse-003";
-const walkthrough = "https://www.powerpyx.com/gta-6-";
-export const missionStarts = [
-  { slug: "recalibration", point: house, guide: "recalibration-talk-to-lucia", instructions: "Retorne à casa de Jason após o contato de Lucia." },
-  { slug: "home-sweet-home", point: house, guide: "home-sweet-home", instructions: "Começa automaticamente após Tourist Trap." },
-  { slug: "whats-in-the-bag", point: motel, guide: "whats-in-the-bag", instructions: "Começa automaticamente após Discharge Time, no início do capítulo 2." },
-  { slug: "just-moved-in", point: motel, guide: "just-moved-in", instructions: "O guia indica o Starlet Motel como ponto inicial." },
-  { slug: "coffee-break", point: motel, guide: "coffee-break", instructions: "O início ocorre junto ao Starlet Motel." },
-  { slug: "search-for-the-skunk-ape", point: "open:locations:bar-012", guide: "search-for-the-skunk-ape", instructions: "Leia um dos cartazes, como o do bar Skeeter’s. Ligue para Kirk e siga a indicação do jogo à noite." },
-];
+import missionLocations from "./mission-locations.json";
+
+export { missionLocations };
+
+const flamingoHints: Readonly<Record<string, string>> = {
+  "hidden-package-020": "Procure na área da festa na praia.",
+  "hidden-package-024": "Olhe entre as velas no interior indicado.",
+  "hidden-package-029": "Confira o lado esquerdo da frente da casa e use o foco para identificar o item.",
+  "hidden-package-035": "Confira o canto do local indicado.",
+  "hidden-package-036": "Procure o jardim da casa com decoração incomum.",
+  "hidden-package-041": "Examine a mesa dentro da pequena construção.",
+  "hidden-package-042": "Procure no chão, entre as árvores à esquerda do hidrante.",
+};
+
+export function classifyPoint(point: RealPoint): RealPoint {
+  if (point.kind !== "package" || !/^Cocaine Flamingos?\b/i.test(point.name)) return point;
+  return {
+    ...point,
+    kind: "flamingo",
+    instructions: flamingoHints[point.sourceId] ?? "Use o foco no local indicado para identificar o item. Uma posição pode conter mais de um flamingo.",
+  };
+}
 
 export function relevantPoint(point: RealPoint) {
   if (point.egg || point.missionId || point.kind === "missable") return true;
@@ -24,19 +35,20 @@ export function relevantPoint(point: RealPoint) {
 
 export function curatedPoints(points: RealPoint[]) {
   const byId = new Map(points.map((point) => [point.id, point]));
-  const starts = missionStarts.flatMap(({ slug, point, guide, instructions }) => {
-    const location = byId.get(point);
-    const mission = findMission(`gtavi-${slug}`);
+  const starts = missionLocations.flatMap(({ missionId, pointId, source, instructions, availability, characters, alternate }) => {
+    const location = byId.get(pointId);
+    const mission = findMission(missionId);
     if (!location || !mission) return [];
-    return [{ ...location, id: `mission:${mission.id}`, name: mission.title, kind: mission.category,
-      spoiler: true, missionId: mission.id, subtype: undefined, instructions, evidence: `${walkthrough}${guide}-walkthrough/` }];
+    const kind = mission.kind === "optional" ? "optional-mission" : mission.kind === "task" ? "mission-task" : mission.category;
+    return [{ ...location, id: `mission:${missionId}${alternate ? `:${pointId}` : ""}`, name: mission.title, kind,
+      spoiler: true, missionId, subtype: undefined, instructions, availability, characters, evidence: source }];
   });
   const meditation = byId.get("open:locations:meditation-002");
-  const result = points.filter(relevantPoint);
+  const result = points.map(classifyPoint).filter(relevantPoint);
   if (meditation) {
     const index = result.indexOf(meditation);
     result[index] = { ...meditation, kind: "missable", instructions: "Verifique a oportunidade de meditar em casa durante o capítulo 1.",
-      evidence: `${walkthrough}all-meditation-spot-locations/` };
+      evidence: "https://www.powerpyx.com/gta-6-all-meditation-spot-locations/" };
   }
   return [...result, ...starts];
 }

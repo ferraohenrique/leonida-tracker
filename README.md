@@ -111,4 +111,6 @@ Execute `npm run dev -- --hostname 0.0.0.0` para permitir conexões de outro dis
 
 O mapa tem uma interface própria. Cada nova abertura começa em **Mapa limpo**. Use a navegação à esquerda para abrir uma categoria ou uma subcategoria. No celular, abra o botão **Categorias** sobre o mapa. Um link direto abre temporariamente a categoria e os detalhes do ponto, conforme a preferência de spoilers.
 
-Use os botões de zoom, a roda sobre o mapa, a rolagem do trackpad ou a pinça em telas de toque. A seleção mantém a escala, e **Centralizar ponto** desloca a vista por comando. A busca fica sobre o mapa. O filtro de conclusão, a importação manual e os créditos ficam em **Opções do mapa**. [Curadoria e cobertura](docs/MAP-AUDIT.md#etapa-0113--curadoria-da-interface-principal)
+Use os botões de zoom, a roda sobre o mapa, a rolagem do trackpad ou a pinça em telas de toque. A seleção mantém a escala. Um agrupamento abre a lista de pontos em qualquer zoom. **Aproximar região** e **Centralizar ponto** alteram a vista somente quando acionados. A busca fica sobre o mapa. O filtro de conclusão, a importação manual e os créditos ficam em **Opções do mapa**. [Curadoria e cobertura](docs/MAP-AUDIT.md#etapa-0113--curadoria-da-interface-principal)
+
+Em **Missões** no mapa, confira os totais por ID do catálogo. Uma missão pode ter locais alternativos sem aumentar a contagem. [Auditoria individual e fontes](docs/MAP-DATA-AUDIT.md)

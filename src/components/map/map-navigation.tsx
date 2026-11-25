@@ -2,6 +2,7 @@
 
 import { Layers, X } from "lucide-react";
 import { groups, categoryStyle, type GroupKey } from "@/map/categories";
+import type { missionMapCounts } from "@/map/selection";
 import { categoryNames } from "@/map/real";
 
 const labels: Record<GroupKey, string> = {
@@ -14,9 +15,10 @@ export const categoryOrder: GroupKey[] = [
   "missions", "vehicles", "weapons", "collections", "secrets", "stunts", "activities", "animals", "missables", "completion",
 ];
 
-export function MapNavigation({ group, kind, open, onClose, onPick }: {
+export function MapNavigation({ group, kind, counts, open, onClose, onPick }: {
   group: GroupKey | null;
   kind?: string;
+  counts?: ReturnType<typeof missionMapCounts>;
   open: boolean;
   onClose: () => void;
   onPick: (group: GroupKey | null, kind?: string) => void;
@@ -51,5 +53,12 @@ export function MapNavigation({ group, kind, open, onClose, onPick }: {
         </li>;
       })}
     </ul>
+    {counts && <dl aria-label="Cobertura das missões" className="mt-4 grid grid-cols-[1fr_auto] gap-x-2 gap-y-1.5 border-t border-white/10 px-2 pt-3 text-xs text-zinc-300">
+      <dt>Cadastradas</dt><dd>{counts.catalogued}</dd>
+      <dt>Com ponto no mapa</dt><dd>{counts.located}</dd>
+      <dt>Sem posição confirmada</dt><dd>{counts.pending}</dd>
+      <dt>Concluídas no catálogo</dt><dd>{counts.completed}</dd>
+      <dt>Visíveis com os filtros atuais</dt><dd role="status">{counts.visible}</dd>
+    </dl>}
   </nav>;
 }

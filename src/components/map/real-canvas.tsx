@@ -7,6 +7,7 @@ import { ImageOverlay, MapContainer, Marker, Popup, useMap, useMapEvents } from 
 import { Check, Focus, Maximize, Minimize, Minus, Plus, X } from "lucide-react";
 import { categoryNames, groupPoints, mapToLeaflet, type RealPoint } from "@/map/real";
 import { categoryStyle } from "@/map/categories";
+import { clusterMembers } from "@/map/selection";
 import { posterClip } from "@/map/poster-viewport";
 import "leaflet/dist/leaflet.css";
 
@@ -14,6 +15,7 @@ interface CanvasProps {
   points: RealPoint[];
   selected?: RealPoint;
   focusRequest: number;
+  selectionScope: string;
   found: ReadonlySet<string>;
   onSelect: (id: string) => void;
   onClose: () => void;
@@ -57,14 +59,26 @@ function MapPin({ point, label, color, size, completed, selected, count, onClick
   </>;
 }
 
-function Layers({ points, selected, focusRequest, found, onSelect, onClose, bounds, details, full, setFull }: CanvasProps & {
+function Layers({ points, selected, focusRequest, selectionScope, found, onSelect, onClose, bounds, details, full, setFull }: CanvasProps & {
   bounds: LatLngBoundsLiteral;
   full: boolean;
   setFull: (value: boolean) => void;
 }) {
   const map = useMap();
   const [, setRevision] = useState(0);
-  const [overlap, setOverlap] = useState<RealPoint[]>([]);
+  const [groupIds, setGroupIds] = useState<string[]>([]);
+  const overlap = groupIds.length ? clusterMembers(points, groupIds) : [];
+  useEffect(() => {
+    queueMicrotask(() => setGroupIds([]));
+  }, [selectionScope]);
+  const fromGroup = Boolean(selected && overlap.some(({ id }) => id === selected.id));
+  function closeDetails() {
+    if (!fromGroup) setGroupIds([]);
+    onClose();
+  }
+  const backButton = fromGroup
+    ? <button type="button" className="min-h-10 text-left text-sm text-pink-200 underline" onClick={closeDetails}>Voltar à lista</button>
+    : null;
   const lastFocus = useRef(focusRequest);
   useEffect(() => {
     const container = map.getContainer();
@@ -102,12 +116,12 @@ function Layers({ points, selected, focusRequest, found, onSelect, onClose, boun
     function closeOnBackground(event: MouseEvent) {
       if (!(event.target instanceof Element) ||
         event.target.closest(".leaflet-marker-icon, .leaflet-popup, .tracker-point-sheet, .leaflet-control, [role='group']")) return;
-      setOverlap([]);
+      setGroupIds([]);
       onClose();
     }
     function escape(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setOverlap([]);
+        setGroupIds([]);
         onClose();
         setFull(false);
       }
@@ -140,40 +154,54 @@ function Layers({ points, selected, focusRequest, found, onSelect, onClose, boun
     {cells.map(([key, cell]) => {
       const point = cell.find(({ id }) => id === selected?.id) ?? cell[0];
       const clustered = cell.length > 1;
-      const atLimit = map.getZoom() >= map.getMaxZoom();
       const completed = found.has(point.id);
       const color = categoryStyle(point.kind).color;
       const mixed = new Set(cell.map(({ kind }) => categoryStyle(kind).label)).size > 1;
       return <MapPin key={clustered ? `cluster:${key}` : point.id} point={point} size={clustered ? 27 : 23}
-        label={clustered ? `${atLimit ? "Escolher entre" : "Ampliar grupo de"} ${cell.length} pontos` : `${point.name} · ${categoryNames[point.kind]}${completed ? " · Encontrado" : ""}`}
+        label={clustered ? `Ver grupo de ${cell.length} pontos` : `${point.name} · ${categoryNames[point.kind]}${completed ? " · Encontrado" : ""}`}
         color={mixed ? "#CBD5E1" : color} count={clustered ? cell.length : undefined}
         selected={point.id === selected?.id} completed={completed} onClick={() => {
-          setOverlap([]);
-          if (!clustered) onSelect(point.id);
-          else {
+          if (!clustered) {
+            setGroupIds([]);
+            onSelect(point.id);
+          } else {
             onClose();
-            if (atLimit) setOverlap(cell);
-            else map.setView(mapToLeaflet(point), map.getZoom() + 0.75, { animate: false });
+            setGroupIds(cell.map(({ id }) => id));
           }
         }} />;
     })}
-    {overlap.length > 0 && overlap.every((point) => points.some(({ id }) => id === point.id)) &&
-      <div className="tracker-point-sheet tracker-point-sheet-visible" role="region" aria-label="Pontos sobrepostos"
+    {overlap.length > 0 && !selected &&
+      <div className="tracker-point-sheet tracker-point-sheet-visible" role="region" aria-label="Pontos do agrupamento"
         ref={(element) => { if (element) { DomEvent.disableClickPropagation(element); DomEvent.disableScrollPropagation(element); } }}>
-        <button type="button" className="min-h-10 font-semibold" onClick={() => setOverlap([])}>Fechar lista</button>
-        <ul>{overlap.map((point) => <li key={point.id}>
-          <button className="min-h-10 text-left underline" type="button" onClick={() => { setOverlap([]); onSelect(point.id); }}>{point.name}</button>
-        </li>)}</ul>
+        <div className="flex flex-wrap items-center justify-between gap-x-2">
+          <p className="text-sm font-semibold">{overlap.length} pontos no agrupamento</p>
+          <div className="flex flex-wrap gap-3 text-sm">
+            {map.getZoom() < map.getMaxZoom() && <button type="button" className="min-h-10 text-pink-200 underline"
+              onClick={() => map.setView(mapToLeaflet(overlap[0]), map.getZoom() + 0.75, { animate: false })}>Aproximar região</button>}
+            <button type="button" className="min-h-10" onClick={() => setGroupIds([])}>Fechar lista</button>
+          </div>
+        </div>
+        <ul className="divide-y divide-white/10">{overlap.map((point) => {
+          const StyleIcon = categoryStyle(point.kind).icon;
+          return <li key={point.id}>
+            <button className="flex min-h-11 w-full items-center gap-2 text-left text-sm" type="button" onClick={() => onSelect(point.id)}>
+              <StyleIcon size={15} color={categoryStyle(point.kind).color} aria-hidden="true" /> {point.name}
+              {found.has(point.id) && <Check size={15} aria-label="Encontrado" />}
+            </button>
+          </li>;
+        })}</ul>
       </div>}
     {selected && details && <>
       {desktop && onScreen && <Popup position={mapToLeaflet(selected)} closeButton={false} closeOnClick={false} maxHeight={212} maxWidth={310}
         autoPan={false} className="tracker-point-popup">
-        <button type="button" aria-label="Fechar detalhes" className="absolute right-2 top-2" onClick={onClose}><X size={18} /></button>
+        <button type="button" aria-label="Fechar detalhes" className="absolute right-2 top-2" onClick={closeDetails}><X size={18} /></button>
+        {backButton}
         {details}
       </Popup>}
       {(!desktop || !onScreen) && <div className="tracker-point-sheet tracker-point-sheet-visible" role="region" aria-label="Detalhes do ponto"
         ref={(element) => { if (element) { DomEvent.disableClickPropagation(element); DomEvent.disableScrollPropagation(element); } }}>
-        <button type="button" aria-label="Fechar detalhes" className="absolute right-2 top-2" onClick={onClose}><X size={20} /></button>
+        <button type="button" aria-label="Fechar detalhes" className="absolute right-2 top-2" onClick={closeDetails}><X size={20} /></button>
+        {backButton}
         {details}
       </div>}
     </>}

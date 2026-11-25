@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { findMission } from "@/missions/catalog";
 import { MissionList } from "@/components/mission-list";
 import { Checklist } from "@/components/checklist";
 import { catalog } from "@/progress/catalog";
@@ -10,7 +12,14 @@ export const metadata: Metadata = { title: "Missões | Leonida Tracker" };
 
 const entries = catalog.filter((entry) => entry.category === "main-mission" || entry.category === "side-mission");
 
-export default function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ missao?: string }> }) {
+  const { missao } = await searchParams;
+  if (typeof missao === "string" && findMission(missao)) {
+    return <>
+      <Link href="/missoes" className="text-sm text-pink-300 underline">Todas as missões</Link>
+      <MissionList filters missionId={missao} />
+    </>;
+  }
   return (
     <>
       <PageHeading

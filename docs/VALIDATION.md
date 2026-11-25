@@ -123,3 +123,10 @@ Os tamanhos móveis foram emulados no Chromium com entrada por toque. Safari e i
 - Inspecionei as capturas da base e dos detalhes. O território útil coube na visão geral, sem moldura branca, distorção ou rolagem vertical da página. Comparei a proporção do JPG e a posição de uma descoberta nas três larguras. O recorte é de exibição e mantém a transformação original.
 - Em Chromium, conferi roda, evento de roda com modificador de trackpad, pinça de toque emulada, restauração da vista e tela cheia. A seleção de ponto não alterou o zoom. Trackpad e celular físicos ficaram fora desta etapa.
 - Lint, 41 testes automatizados e build passaram. O JPG, a calibração local e as capturas permanecem fora do commit.
+
+## Etapa 011.6 — Lista de agrupamentos e integridade dos dados
+
+- Lint, 45 testes automatizados e build passaram. Os testes novos verificam agrupamentos em zoom baixo, intermediário e máximo, pontos coincidentes, exclusão de membros após filtros, contagem única de missões e reclassificação que preserva IDs e trilhas de progresso.
+- No Chromium em 1440, 390 e 320 px, clicar em agrupamento e abrir cada opção preservou as coordenadas da vista e a escala. Recalibration e Home Sweet Home puderam ser abertas separadamente na mesma posição. O botão Voltar à lista restaurou os membros, e Aproximar região alterou o zoom apenas por solicitação explícita.
+- As contagens de missão exibiram 188 cadastradas, 37 com posição, 151 sem posição e 0 ou 37 visíveis conforme a preferência de spoilers, no grupo completo. A conclusão de Home Sweet Home no mapa persistiu e abriu marcada na ficha individual. O clique em marcador individual de Easter Egg manteve a vista.
+- As capturas de listas e marcadores foram conferidas em desktop e celular emulado. A tabela individual contém 188 IDs. A estatística de categorias distingue posições e itens rastreáveis. [Auditoria dos dados](MAP-DATA-AUDIT.md)

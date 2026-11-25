@@ -18,3 +18,8 @@ Nenhuma categoria foi considerada completa em evidência de posição. O número
 As metas aceitam a contagem manual existente por padrão. A seleção **Usar itens do mapa** pede confirmação e passa a calcular a cardinalidade do conjunto de IDs marcados. O valor manual permanece no navegador e volta a valer se o usuário reativá-lo. Troféus PS5 conservam confirmação própria. Os pontos informativos não contam para progresso.
 
 As seções de missão e troféus usam os mesmos IDs e chaves de armazenamento anteriores. O reset real apaga marcações de missões, troféus, metas, itens e histórico real mediante confirmação. O reset demonstrativo permanece separado e a preferência global de spoilers é preservada nos dois casos.
+
+
+## Atualização 011.6
+
+A revisão identificou 54 posições de flamingos classificadas como pacotes no arquivo de origem. O mapa e a página de colecionáveis passaram a classificá-las pela identificação explícita no nome do registro. Os IDs e as marcações existentes foram preservados. Um registro pode agrupar mais de um item e a meta de 100% ainda usa a contagem manual para flamingos. [Auditoria dos dados](MAP-DATA-AUDIT.md)

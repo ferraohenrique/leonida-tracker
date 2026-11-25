@@ -13,9 +13,10 @@ import { communityPointMapId, curatedMapPoints, currentPointId } from "@/easter-
 import { EasterEggDetails, EggFilters } from "@/components/easter-egg-details";
 import { calibratedPoster, posterDimensions, type Affine } from "@/map/calibration";
 import { useLocalPoster, type PosterFrame } from "@/map/use-local-poster";
-import { findMission } from "@/missions/catalog";
-import { curatedPoints } from "@/map/curation";
+import { findMission, missions } from "@/missions/catalog";
+import { classifyPoint, curatedPoints } from "@/map/curation";
 import { categoryStyle, groups, kindsForSelection, type GroupKey } from "@/map/categories";
+import { missionMapCounts } from "@/map/selection";
 import { posterImageBounds, posterScale, posterViewBounds } from "@/map/poster-viewport";
 import { SpoilerControl } from "@/components/spoiler-control";
 import { InteractiveMap } from "./interactive-map";
@@ -29,10 +30,13 @@ const formatter = new Intl.NumberFormat("pt-BR");
 const decimals = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 
 
-function positionOnPoster(point: RealPoint, transform: Affine) {
+function positionOnPoster(point: RealPoint, transform: Affine, cropped: boolean) {
   const { x, y } = transform(point);
   if (x < 0 || y < 0 || x > posterDimensions.width || y > posterDimensions.height) return undefined;
-  return { ...point, x: x / posterScale, y: y / posterScale };
+  const position = { x: x / posterScale, y: y / posterScale };
+  if (cropped && (position.x < posterViewBounds[0][1] || position.x > posterViewBounds[1][1] ||
+    -position.y < posterViewBounds[0][0] || -position.y > posterViewBounds[1][0])) return undefined;
+  return { ...point, ...position };
 }
 
 function useMapCatalog() {
@@ -157,15 +161,16 @@ export function RealMap({ collectibles = false, pointId = "" }: { collectibles?:
   const frame = override === undefined && localPoster.status === "ready" ? localPoster.frame : override;
   const cropPoster = Boolean(frame && override === undefined);
 
-  const available = useMemo(() => {
-    if (collectibles) return points.filter((point) => collectibleKinds.has(point.kind) && (showSpoilers || !point.spoiler));
-    return curatedPoints(curatedMapPoints(points, showSpoilers, revealedEggs)).filter((point) => point.egg || showSpoilers || !point.spoiler);
+  const curated = useMemo(() => {
+    if (collectibles) return points.map(classifyPoint).filter((point) => collectibleKinds.has(point.kind) && (showSpoilers || !point.spoiler));
+    return curatedPoints(curatedMapPoints(points, showSpoilers, revealedEggs));
   }, [points, collectibles, showSpoilers, revealedEggs]);
+  const available = curated.filter((point) => collectibles || point.egg || showSpoilers || !point.spoiler);
   const found = useMemo(() => new Set([
     ...Object.entries(saved.items).flatMap(([requirement, ids]) => ids.filter((id) => mapItemsFor(requirement).includes(id))),
     ...(saved.easterEggs ?? []).map(eggPointId),
-    ...missionProgress.completedIds.map((id) => `mission:${id}`),
-  ]), [saved.items, saved.easterEggs, missionProgress.completedIds]);
+    ...curated.filter(({ missionId }) => missionId && missionProgress.completedIds.includes(missionId)).map(({ id }) => id),
+  ]), [saved.items, saved.easterEggs, missionProgress.completedIds, curated]);
   const linkedKind = available.find(({ id }) => id === linkedPoint)?.kind;
   const activeKind = linkedPoint ? linkedKind : kind;
   const activeGroup = linkedPoint ? categoryOrder.find((key) => linkedKind && groups[key].kinds.includes(linkedKind)) ?? null : group;
@@ -189,11 +194,14 @@ export function RealMap({ collectibles = false, pointId = "" }: { collectibles?:
   const selected = filtered.find(({ id }) => id === selectedId);
   const projected = frame
     ? filtered.flatMap((point) => {
-        const projectedPoint = positionOnPoster(point, frame.transform);
+        const projectedPoint = positionOnPoster(point, frame.transform, cropPoster);
         return projectedPoint ? [projectedPoint] : [];
       }) : filtered;
   const canvasSelected = projected.find(({ id }) => id === selectedId);
   const mission = selected?.missionId ? findMission(selected.missionId) : undefined;
+  const counts = activeGroup === "missions" && !loading
+    ? missionMapCounts(missions, curated, projected, missionProgress.completedIds)
+    : undefined;
   const selectedStyle = selected ? categoryStyle(selected.kind) : undefined;
   const SelectedIcon = selectedStyle?.icon;
   const details = selected?.egg ? <div className="space-y-2 border-l-2 pl-2" style={{ borderColor: selectedStyle?.color }}>
@@ -206,6 +214,8 @@ export function RealMap({ collectibles = false, pointId = "" }: { collectibles?:
       <p className="flex items-center gap-2 text-sm" style={{ color: selectedStyle?.color }}>{SelectedIcon && <SelectedIcon size={15} aria-hidden="true" />}{categoryNames[selected.kind]}{selected.area && ` · ${selected.area}`}{selected.subtype && ` · ${selected.subtype}`}</p>
       <p className="mt-2 text-sm text-orange-200">{selected.confidence === "approximate" ? "Posição aproximada da comunidade." : "Posição sem confirmação."}</p>
       {mission && <p className="text-sm">Capítulo {mission.chapter} · {mission.description}</p>}
+      {(selected.characters?.length || mission?.characters?.length) ? <p className="text-sm">Personagem: {(selected.characters ?? mission?.characters)?.join(" e ")}.</p> : null}
+      {selected.availability && <p className="text-sm">Disponibilidade: {selected.availability}</p>}
       {mission?.prerequisiteIds?.length ? <p className="text-sm">Pré-requisitos: {mission.prerequisiteIds.map((id) => findMission(id)?.title).filter(Boolean).join(", ")}.</p> : null}
       {selected.kind === "vehicle" && <p className="text-sm">Versão especial listada como Standout no catálogo comunitário.</p>}
       {selected.kind === "weapon" && <p className="text-sm">Ponto de obtenção de arma registrado no catálogo comunitário.</p>}
@@ -215,7 +225,7 @@ export function RealMap({ collectibles = false, pointId = "" }: { collectibles?:
         <a className={button} href={pointSource(selected)}>Fonte · {selected.sourceId}<ArrowUpRight size={15} /></a>
         {!collectibles && canvasSelected && <button className={button} type="button" onClick={() => requestFocus((value) => value + 1)}><Focus size={16} /> Centralizar ponto</button>}
         {selected.evidence && <a className={button} href={selected.evidence}>Guia e detalhes</a>}
-        {mission && <Link className={button} href="/missoes">Checklist de missões</Link>}
+        {mission && <Link className={button} href={`/missoes?missao=${encodeURIComponent(mission.id)}`}>Ficha da missão</Link>}
         {mission ? <button className={button} type="button" disabled={!missionProgress.ready} aria-pressed={found.has(selected.id)}
           onClick={() => missionProgress.setEntryCompleted(mission.id, !found.has(selected.id))}>
           {found.has(selected.id) ? "Desmarcar missão" : "Marcar missão concluída"}
@@ -285,7 +295,7 @@ export function RealMap({ collectibles = false, pointId = "" }: { collectibles?:
       </div>
     </header>
     <div className="cartography-workspace">
-      <MapNavigation group={activeGroup} kind={activeKind} open={menuOpen} onClose={() => setMenuOpen(false)} onPick={pickCategory} />
+      <MapNavigation group={activeGroup} kind={activeKind} counts={counts} open={menuOpen} onClose={() => setMenuOpen(false)} onPick={pickCategory} />
       <main id="conteudo" tabIndex={-1} className={`cartography-viewport ${cropPoster ? "cartography-ocean" : ""}`}>
         <div role="group" aria-label="Busca e categorias" className="cartography-tools">
           <button type="button" aria-expanded={menuOpen} aria-controls="map-categories" title="Categorias"
@@ -309,7 +319,8 @@ export function RealMap({ collectibles = false, pointId = "" }: { collectibles?:
         {error ? <div className="cartography-feedback" role="alert">O catálogo não pôde ser carregado. <button className={button} type="button" onClick={retry}>Tentar novamente</button></div>
           : loading || localPoster.status === "loading" && override === undefined
             ? <p role="status" className="cartography-feedback">Abrindo mapa…</p>
-            : <RealCanvas points={projected} selected={canvasSelected} focusRequest={focusRequest} found={found}
+            : <RealCanvas points={projected} selected={canvasSelected} focusRequest={focusRequest}
+                selectionScope={JSON.stringify([activeGroup, activeKind, status, search, eggCategory, eggStatus, showSpoilers])} found={found}
                 onSelect={setSelectedId} onClose={() => setSelectedId("")} details={details}
                 image={frame ? { url: frame.url, bounds: posterImageBounds, viewBounds: cropPoster ? posterViewBounds : posterImageBounds, crop: cropPoster } : undefined} />}
         {localPoster.status === "failed" && !frame && <div role="alert" className="cartography-feedback">
@@ -334,10 +345,10 @@ function Coverage({ points, found }: { points: RealPoint[]; found: ReadonlySet<s
   }
   return <section aria-labelledby="coverage-title" className="panel space-y-3 p-4">
     <h2 id="coverage-title" className="text-lg font-semibold">Cobertura e metas de 100%</h2>
-    <p className="text-sm text-zinc-300">As contagens do mapa representam cobertura parcial ou ainda em auditoria. As metas de 100% podem exigir uma quantidade diferente do total disponível no jogo.</p>
+    <p className="text-sm text-zinc-300">As contagens do mapa representam posições parciais ou ainda em auditoria. Uma posição pode conter mais de um flamingo. As metas de 100% podem exigir uma quantidade diferente do total disponível no jogo.</p>
     <ul className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
       {[...categories].map(([kind, count]) => <li key={kind} className="rounded-lg border border-white/10 p-2">{categoryNames[kind]} · {count.found} encontrados / {count.total} cadastrados</li>)}
-      <li className="rounded-lg border border-white/10 p-2">Flamingos · posições cadastradas: 0</li>
+      {!(categories.get("flamingo")?.total) && <li className="rounded-lg border border-white/10 p-2">Flamingos · posições cadastradas: 0</li>}
     </ul>
     <ul className="space-y-1 text-sm text-zinc-300">
       {requirements.filter(({ id }) => ["stunts", "meditation", "flamingos", "smash-and-grabs", "waink-locations"].includes(id)).map((requirement) =>

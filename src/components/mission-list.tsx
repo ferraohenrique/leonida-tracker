@@ -8,7 +8,7 @@ import { useMissionProgress, useProgress } from "@/progress/progress-context";
 const control = "min-h-11 w-full min-w-0 rounded-lg border border-white/15 bg-[#101119] px-3 text-zinc-100";
 const verificationDate = new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC" });
 
-function MissionRow({ mission }: { mission: MissionEntry }) {
+function MissionRow({ mission, focused = false }: { mission: MissionEntry; focused?: boolean }) {
   const { showSpoilers } = useProgress();
   const { ready, completedIds, setEntryCompleted } = useMissionProgress();
   const hidden = mission.spoiler && !showSpoilers;
@@ -39,7 +39,7 @@ function MissionRow({ mission }: { mission: MissionEntry }) {
       {hidden ? (
         <p className="ml-8 mt-1 text-sm text-zinc-400">Mostre os spoilers no cabeçalho para consultar os detalhes.</p>
       ) : (
-        <details className="ml-8 mt-1 text-sm text-zinc-300">
+        <details open={focused || undefined} className="ml-8 mt-1 text-sm text-zinc-300">
           <summary className="min-h-8 cursor-pointer rounded py-1 font-medium text-pink-300">Detalhes e fontes</summary>
           {mission.titlePtBr && <p className="mt-1">Nome original: {mission.title}</p>}
           <p className="mt-1">{mission.description}</p>
@@ -67,7 +67,7 @@ function MissionRow({ mission }: { mission: MissionEntry }) {
   );
 }
 
-export function MissionList({ filters = false }: { filters?: boolean }) {
+export function MissionList({ filters = false, missionId }: { filters?: boolean; missionId?: string }) {
   const { showSpoilers } = useProgress();
   const { ready, completedIds } = useMissionProgress();
   const [query, setQuery] = useState("");
@@ -79,6 +79,7 @@ export function MissionList({ filters = false }: { filters?: boolean }) {
   const chapterTitle = (chapter: typeof chapters[number]) =>
     `Capítulo ${chapter.number}${showSpoilers ? ` · ${chapter.title}` : ""}`;
   const visible = missions.filter((mission) =>
+    (!missionId || mission.id === missionId) &&
     (!chapterFilter || String(mission.chapter) === chapterFilter) &&
     (!category || mission.kind === category) &&
     (!status || completed.has(mission.id) === (status === "completed")) &&
@@ -157,7 +158,7 @@ export function MissionList({ filters = false }: { filters?: boolean }) {
                   No checklist: {done} {done === 1 ? "concluída" : "concluídas"} · {registered.length - done} {registered.length - done === 1 ? "pendente" : "pendentes"}
                 </p>
                 <ul className="mt-4 space-y-2">
-                  {entries.map((mission) => <MissionRow key={mission.id} mission={mission} />)}
+                  {entries.map((mission) => <MissionRow key={mission.id} mission={mission} focused={Boolean(missionId)} />)}
                 </ul>
               </section>
             );

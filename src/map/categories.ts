@@ -1,7 +1,7 @@
-import { Activity, Binoculars, CarFront, Crosshair, Egg, Flag, Gem, Milestone, PawPrint, Target, TriangleAlert, Zap } from "lucide-react";
+import { Activity, Binoculars, ClipboardList, CarFront, Crosshair, Egg, Flag, Gem, ListTodo, Milestone, PawPrint, Target, TriangleAlert, Zap } from "lucide-react";
 
 export const groups = {
-  missions: { label: "Missões", color: "#EC4899", icon: Flag, kinds: ["main-mission", "side-mission"] },
+  missions: { label: "Missões", color: "#EC4899", icon: Flag, kinds: ["main-mission", "optional-mission", "side-mission", "mission-task"] },
   vehicles: { label: "Veículos especiais", color: "#38BDF8", icon: CarFront, kinds: ["vehicle"] },
   weapons: { label: "Armas e equipamentos", color: "#EF4444", icon: Crosshair, kinds: ["weapon"] },
   collections: { label: "Colecionáveis", color: "#2DD4BF", icon: Gem, kinds: ["card", "package", "bottle", "meteorite", "treasure", "magazine", "streetart", "mural", "flamingo", "waink", "meditation"] },
@@ -21,6 +21,8 @@ const fallback = { label: "Ponto", color: "#CBD5E1", icon: Binoculars };
 
 export function categoryStyle(kind: string) {
   if (kind === "side-mission") return secondary;
+  if (kind === "optional-mission") return { label: "Missões opcionais", color: "#A78BFA", icon: ClipboardList };
+  if (kind === "mission-task") return { label: "Tarefas adicionais", color: "#FACC15", icon: ListTodo };
   return groupFor(kind) ?? fallback;
 }
 

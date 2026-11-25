@@ -19,6 +19,7 @@ Cada etapa começa com autorização do responsável pelo projeto. A sequência 
 | 011.2 — Carregamento do mapa | Pôster e calibração carregados automaticamente em desenvolvimento. A grade explica falhas e serve como alternativa em produção. |
 | 011.4 — Organização visual do mapa | Base limpa na primeira visita, painel lateral, filtros sob demanda e identidade visual por categoria. |
 | 011.5 — Interface cartográfica própria | Navegação por categoria única, mapa em tela inteira e recorte visual do pôster com coordenadas preservadas. |
+| 011.6 — Integridade cartográfica | Lista de agrupamentos em qualquer escala, auditoria de 188 missões, vínculos por ID e revisão de categorias. |
 | 012 — Refinamento visual | Revisar a interface com os dados reais. |
 | 013 — PostgreSQL e Supabase | Preparar o banco e a migração dos dados. |
 | 014 — Autenticação e sincronização | Vincular o progresso a contas e sincronizar dispositivos. |
