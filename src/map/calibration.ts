@@ -96,3 +96,11 @@ export function calibratePoster(input: unknown) {
     }),
   };
 }
+
+export function calibratedPoster(input: unknown) {
+  const result = calibratePoster(input);
+  if (result.validation.rms > 12 || result.validation.max > 20) {
+    throw new Error("A calibração ultrapassa a tolerância de 12 px RMS ou 20 px de erro máximo.");
+  }
+  return result;
+}

@@ -1,7 +1,14 @@
+import { networkInterfaces } from "node:os";
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
-const nextConfig: NextConfig = {
-  agentRules: false,
-};
-
-export default nextConfig;
+export default function config(phase: string): NextConfig {
+  return {
+    agentRules: false,
+    ...(phase === PHASE_DEVELOPMENT_SERVER && {
+      allowedDevOrigins: Object.values(networkInterfaces()).flatMap((addresses) =>
+        (addresses ?? []).filter(({ family }) => family === "IPv4").map(({ address }) => address),
+      ),
+    }),
+  };
+}

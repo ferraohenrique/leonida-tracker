@@ -16,6 +16,7 @@ Cada etapa começa com autorização do responsável pelo projeto. A sequência 
 | 010 — Troféus, platina, perdíveis e 100% | Verificar e incorporar os requisitos reais. |
 | 011 — Mapa real e pontos de interesse | Integrar catálogo comunitário, colecionáveis e calibração. Grade disponível em qualquer ambiente, com sobreposição calibrada ao selecionar o JPG e as referências locais. Os pontos do jogo continuam em auditoria. |
 | 011.1 — Easter Eggs | Galeria e camada de mapa com posições auditadas, revelação individual e progresso independente. |
+| 011.2 — Carregamento do mapa | Pôster e calibração carregados automaticamente em desenvolvimento. A grade explica falhas e serve como alternativa em produção. |
 | 012 — Refinamento visual | Revisar a interface com os dados reais. |
 | 013 — PostgreSQL e Supabase | Preparar o banco e a migração dos dados. |
 | 014 — Autenticação e sincronização | Vincular o progresso a contas e sincronizar dispositivos. |

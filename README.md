@@ -96,8 +96,13 @@ A importação pode iniciar um deploy automaticamente. Configure a proteção de
 
 Em **Mapa interativo**, pesquise por nome, categoria ou região, selecione um ponto e marque os itens rastreáveis. **Colecionáveis** reúne cobertura e metas de referência. Em **Conclusão 100%**, escolha por meta entre contagem manual e itens únicos do mapa. As duas contagens ficam salvas e a troca é reversível.
 
-O SVG da grade funciona sem o pôster. Para visualizar a imagem oficial localmente, selecione `Leonida_Map_Poster.jpg` em **Visualizar pôster local**. Selecione também `Leonida_Map_Calibration.json` para sobrepor os pontos. Os dois arquivos locais são ignorados pelo Git. Consulte os procedimentos de [importação e auditoria](docs/MAP-AUDIT.md), [calibração do pôster](docs/MAP-CALIBRATION.md), [colecionáveis](docs/COLLECTIBLES-AUDIT.md) e [créditos das fontes](docs/THIRD-PARTY-LICENSES.md).
+Em desenvolvimento, **Mapa interativo** abre automaticamente o pôster se `Leonida_Map_Poster.jpg` e `Leonida_Map_Calibration.json` estiverem na raiz do projeto. Se algum arquivo estiver ausente ou inválido, confira a mensagem acima da grade e tente novamente. **Visualizar pôster local** aceita uma seleção manual avançada. O servidor de produção usa a grade por padrão. Os dois arquivos locais são ignorados pelo Git. Consulte os procedimentos de [importação e auditoria](docs/MAP-AUDIT.md), [calibração do pôster](docs/MAP-CALIBRATION.md), [colecionáveis](docs/COLLECTIBLES-AUDIT.md) e [créditos das fontes](docs/THIRD-PARTY-LICENSES.md).
 
 ## Easter Eggs
 
 Em **Easter Eggs**, explore a galeria por subcategoria, confirmação e estado de descoberta. Com os spoilers ocultos, cada cartão pode ser revelado individualmente durante a navegação. O mapa reúne os itens com posição verificada e o dashboard exibe um contador independente. O reset de progresso real inclui as descobertas registradas. [Fontes, coordenadas e pendências](docs/EASTER-EGGS-AUDIT.md)
+
+
+### Testar pela rede local
+
+Execute `npm run dev -- --hostname 0.0.0.0` para permitir conexões de outro dispositivo na sua rede. Nesse dispositivo, abra o endereço IP do computador na porta exibida e vá para `/mapa`. O servidor de desenvolvimento fornece os dois arquivos locais a quem tiver acesso a essa instância. Use uma rede de confiança.

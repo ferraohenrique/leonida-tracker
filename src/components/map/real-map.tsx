@@ -10,7 +10,8 @@ import { eggPointId, matchesEggFilters } from "@/easter-eggs/catalog";
 import { communityPointMapId, curatedMapPoints, currentPointId } from "@/easter-eggs/map";
 import { EasterEggDetails, EggFilters } from "@/components/easter-egg-details";
 import type { LatLngBoundsLiteral } from "leaflet";
-import { calibratePoster, posterDimensions, type Affine } from "@/map/calibration";
+import { calibratedPoster, posterDimensions, type Affine } from "@/map/calibration";
+import { useLocalPoster, type PosterFrame } from "@/map/use-local-poster";
 import { useProgress } from "@/progress/progress-context";
 import { categoryNames, collectibleKinds, dataLicense, gtadbSource, mapItemsFor, mapSource, pointMatches, pointSource, type RealPoint } from "@/map/real";
 
@@ -20,11 +21,6 @@ const formatter = new Intl.NumberFormat("pt-BR");
 const decimals = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 const posterScale = 4;
 const posterBounds: LatLngBoundsLiteral = [[-posterDimensions.height / posterScale, 0], [0, posterDimensions.width / posterScale]];
-
-interface PosterFrame {
-  url: string;
-  transform: Affine;
-}
 
 function positionOnPoster(point: RealPoint, transform: Affine) {
   const { x, y } = transform(point);
@@ -71,7 +67,7 @@ function LocalPoster({ active, onFrame }: { active: boolean; onFrame: (frame: Po
   const [error, setError] = useState("");
   const [calibrationError, setCalibrationError] = useState("");
   const [verifiedImage, setVerifiedImage] = useState(false);
-  const [calibration, setCalibration] = useState<ReturnType<typeof calibratePoster> | null>(null);
+  const [calibration, setCalibration] = useState<ReturnType<typeof calibratedPoster> | null>(null);
   useEffect(() => {
     if (!file) return;
     const objectUrl = URL.createObjectURL(file);
@@ -81,7 +77,7 @@ function LocalPoster({ active, onFrame }: { active: boolean; onFrame: (frame: Po
 
   return <details className="panel p-4">
     <summary className="cursor-pointer font-semibold">Visualizar pôster local</summary>
-    <p className="my-2 text-sm text-zinc-300">Selecione o JPG de 2.805 × 3.840. Para sobrepor marcadores, selecione também o JSON de calibração local. Créditos à Rockstar Games.</p>
+    <p className="my-2 text-sm text-zinc-300">Para usar outro pôster de 2.805 × 3.840, selecione o JPG e seu JSON de calibração. Créditos à Rockstar Games.</p>
     <div className="grid gap-2 text-sm sm:grid-cols-2">
       <label>Pôster JPG
     <input type="file" accept="image/jpeg" aria-label="Selecionar pôster JPG" className="min-h-11 max-w-full text-sm"
@@ -103,11 +99,7 @@ function LocalPoster({ active, onFrame }: { active: boolean; onFrame: (frame: Po
             setCalibrationError("");
             if (!file) return;
             try {
-              const result = calibratePoster(JSON.parse(await file.text()));
-              if (result.validation.rms > 12 || result.validation.max > 20) {
-                throw new Error("A calibração ultrapassa a tolerância de 12 px RMS ou 20 px de erro máximo.");
-              }
-              setCalibration(result);
+              setCalibration(calibratedPoster(JSON.parse(await file.text())));
             } catch (error) {
               setCalibrationError(error instanceof Error ? error.message : "Calibração inválida.");
             }
@@ -145,7 +137,9 @@ export function RealMap({ collectibles = false }: { collectibles?: boolean }) {
   const [limit, setLimit] = useState(30);
   const [expanded, setExpanded] = useState(false);
   const [focusRequest, requestFocus] = useState(0);
-  const [frame, setFrame] = useState<PosterFrame | null>(null);
+  const [override, setOverride] = useState<PosterFrame | null>();
+  const { state: localPoster, retry: retryPoster } = useLocalPoster(!collectibles);
+  const frame = override === undefined && localPoster.status === "ready" ? localPoster.frame : override;
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("ponto");
@@ -200,11 +194,20 @@ export function RealMap({ collectibles = false }: { collectibles?: boolean }) {
   if (loading) return <p role="status" className="panel p-4">Carregando catálogo comunitário…</p>;
 
   return <div className="space-y-4">
-    <p className="text-sm text-zinc-300">Dados da comunidade em uma grade cartográfica. Com spoilers ocultos, pontos de atividades e colecionáveis ficam fora da busca, dos marcadores e dos totais.</p>
+    <p className="text-sm text-zinc-300">Com spoilers ocultos, pontos protegidos ficam fora da busca, dos marcadores e dos totais.</p>
+    {!collectibles && !frame && localPoster.status === "failed" && <div role="alert" className="panel space-y-2 p-4 text-sm">
+      <p className="font-semibold text-orange-200">O pôster local não pôde ser carregado. O mapa está usando a grade alternativa.</p>
+      <p>{localPoster.message} Confira se Leonida_Map_Poster.jpg e Leonida_Map_Calibration.json estão na pasta principal do projeto e tente novamente.</p>
+      <button type="button" className={button} onClick={retryPoster}>Tentar carregar o pôster novamente</button>
+    </div>}
+    {!collectibles && !frame && localPoster.status === "disabled" && <p className="text-sm text-zinc-300">O pôster oficial está disponível no ambiente de desenvolvimento. Você está usando a grade cartográfica. Para abrir uma cópia no navegador, use Visualizar pôster local.</p>}
     {collectibles && showSpoilers && <Coverage points={available} found={found} />}
     <div className={collectibles ? "space-y-4" : "grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_18rem]"}>
-      {!collectibles && <div className="min-w-0 space-y-3"><RealCanvas key={frame?.url ?? "grade"} points={projected} selected={canvasSelected} focusRequest={focusRequest} found={found}
-        onSelect={setSelectedId} image={frame ? { url: frame.url, bounds: posterBounds } : undefined} />
+      {!collectibles && <div className="min-w-0 space-y-3">
+        {localPoster.status === "loading" && override === undefined
+          ? <p role="status" className="panel p-5">Carregando pôster e calibração…</p>
+          : <RealCanvas key={frame?.url ?? "grade"} points={projected} selected={canvasSelected} focusRequest={focusRequest} found={found}
+        onSelect={setSelectedId} image={frame ? { url: frame.url, bounds: posterBounds } : undefined} />}
         {frame && <p className="text-sm text-zinc-400">Pôster oficial da Rockstar Games · {formatter.format(projected.length)} pontos dentro da imagem.</p>}{details}</div>}
       <aside aria-label="Busca e filtros" className="panel min-w-0 space-y-3 p-4">
         <label className="flex items-center gap-2 text-sm font-semibold" htmlFor="map-search"><Search size={16} /> Buscar pontos</label>
@@ -265,7 +268,11 @@ export function RealMap({ collectibles = false }: { collectibles?: boolean }) {
       </aside>
       {collectibles && details}
     </div>
-    {!collectibles && <LocalPoster active={Boolean(frame)} onFrame={setFrame} />}
+    {!collectibles && <>
+      {localPoster.status === "ready" && override !== undefined && <button type="button" className={button}
+        onClick={() => setOverride(undefined)}>Voltar ao pôster padrão</button>}
+      <LocalPoster active={Boolean(override)} onFrame={setOverride} />
+    </>}
     <p className="text-sm text-zinc-400">Dados adaptados de <a className="text-pink-300 underline" href={mapSource}>Open GTA 6 Map, fbritoferreira e colaboradores</a>  e de <a className="text-pink-300 underline" href={gtadbSource}>gtadb.org e colaboradores</a> sob <a className="text-pink-300 underline" href={dataLicense}>CC BY 4.0</a>. Categorias traduzidas, registros duplicados filtrados e imagens omitidas.</p>
   </div>;
 }
