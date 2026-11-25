@@ -1,20 +1,7 @@
 import { findMission } from "@/missions/catalog";
 import type { RealPoint } from "./real";
 
-export const groups = {
-  missions: { label: "Missões", color: "#93c5fd", symbol: "⚑", kinds: ["main-mission", "side-mission"] },
-  vehicles: { label: "Veículos especiais", color: "#5eead4", symbol: "▰", kinds: ["vehicle"] },
-  weapons: { label: "Armas e equipamentos", color: "#fca5a5", symbol: "✦", kinds: ["weapon"] },
-  collections: { label: "Colecionáveis", color: "#f9a8d4", symbol: "◆", kinds: ["card", "package", "bottle", "meteorite", "treasure", "magazine", "streetart", "mural", "flamingo", "waink"] },
-  activities: { label: "Atividades e desafios", color: "#c4b5fd", symbol: "▲", kinds: ["race", "arcade", "fishing", "hunting", "safe", "stunt", "bridge", "knife", "basejump"] },
-  secrets: { label: "Easter Eggs e segredos", color: "#fde68a", symbol: "◇", kinds: ["easter-egg"] },
-  missables: { label: "Perdíveis", color: "#fdba74", symbol: "!", kinds: ["missable"] },
-  completion: { label: "Troféus e requisitos de 100%", color: "#bef264", symbol: "◎", kinds: ["meditation", "smash", "hoop", "drone"] },
-};
-
-export const filterKinds = Object.values(groups).flatMap(({ kinds }) => kinds);
-export const initialKinds = [...groups.missions.kinds, ...groups.vehicles.kinds, ...groups.weapons.kinds, ...groups.collections.kinds, ...groups.secrets.kinds];
-export const groupFor = (kind: string) => Object.values(groups).find(({ kinds }) => kinds.includes(kind));
+import { filterKinds } from "./categories";
 
 const house = "open:locations:safehouse-001";
 const motel = "open:locations:safehouse-003";

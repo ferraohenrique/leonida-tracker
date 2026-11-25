@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Egg, Focus, Gem, MapPin, Search } from "lucide-react";
+import { ArrowUpRight, Egg, Focus, Gem, MapPin, PanelLeftClose, Search, SlidersHorizontal, X } from "lucide-react";
 import { useAchievements } from "@/achievements/context";
 import { requirements } from "@/achievements/completion";
 import { eggCategories, eggPointId, eggStatuses, matchesEggFilters } from "@/easter-eggs/catalog";
@@ -13,7 +13,8 @@ import type { LatLngBoundsLiteral } from "leaflet";
 import { calibratedPoster, posterDimensions, type Affine } from "@/map/calibration";
 import { useLocalPoster, type PosterFrame } from "@/map/use-local-poster";
 import { findMission } from "@/missions/catalog";
-import { curatedPoints, filterKinds, groupFor, groups, initialKinds } from "@/map/curation";
+import { curatedPoints } from "@/map/curation";
+import { activeCategories, categoryStyle, categoryToggle, filterKinds, groups, initialKinds } from "@/map/categories";
 import { useMissionProgress, useProgress } from "@/progress/progress-context";
 import { categoryNames, collectibleKinds, dataLicense, gtadbSource, mapItemsFor, mapSource, pointMatches, pointSource, type RealPoint } from "@/map/real";
 
@@ -161,14 +162,8 @@ export function RealMap({ collectibles = false }: { collectibles?: boolean }) {
     } catch { /* Keep the filters for this session. */ }
   }, [collectibles, filtersReady, enabledKinds, status, eggCategory, eggStatus, onlyEggs]);
 
-  const [desktopFilters, setDesktopFilters] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia("(min-width: 1280px)");
-    const update = () => setDesktopFilters(media.matches);
-    const task = requestAnimationFrame(update);
-    media.addEventListener("change", update);
-    return () => { cancelAnimationFrame(task); media.removeEventListener("change", update); };
-  }, []);
+  const [panelCollapsed, setPanelCollapsed] = useState(false);
+  const [mobileFilters, setMobileFilters] = useState(false);
   const [selectedId, setSelectedId] = useState("");
   const [linkedPoint, setLinkedPoint] = useState("");
   const [limit, setLimit] = useState(30);
@@ -187,37 +182,59 @@ export function RealMap({ collectibles = false }: { collectibles?: boolean }) {
     if (collectibles) return points.filter((point) => collectibleKinds.has(point.kind) && (showSpoilers || !point.spoiler));
     return curatedPoints(curatedMapPoints(points, showSpoilers, revealedEggs)).filter((point) => point.egg || showSpoilers || !point.spoiler);
   }, [points, collectibles, showSpoilers, revealedEggs]);
-  const counts = useMemo(() => {
-    const count = new Map<string, number>();
-    for (const { kind } of available) count.set(kind, (count.get(kind) ?? 0) + 1);
-    return [...count.entries()].sort(([a], [b]) => categoryNames[a].localeCompare(categoryNames[b], "pt-BR"));
-  }, [available]);
   const found = useMemo(() => new Set([
     ...Object.entries(saved.items).flatMap(([requirement, ids]) => ids.filter((id) => mapItemsFor(requirement).includes(id))),
     ...(saved.easterEggs ?? []).map(eggPointId),
     ...missionProgress.completedIds.map((id) => `mission:${id}`),
   ]), [saved.items, saved.easterEggs, missionProgress.completedIds]);
-  const filtered = useMemo(() => available.filter((point) => (collectibles || enabledKinds.includes(point.kind) || point.id === selectedId && linkedPoint === selectedId) && (pointMatches(point, search) || Boolean(groupFor(point.kind)?.label.toLocaleLowerCase("pt-BR").includes(search.toLocaleLowerCase("pt-BR")))) &&
-    (!onlyEggs || point.egg) &&
-    (!point.egg || matchesEggFilters(point.egg, eggCategory, eggStatus)) &&
-    (status === "all" || ((point.track || point.egg || point.missionId) && (status === "found" ? found.has(point.id) : !found.has(point.id))))),
-  [available, enabledKinds, collectibles, selectedId, linkedPoint, search, status, found, onlyEggs, eggCategory, eggStatus]);
+  const linkedKind = available.find(({ id }) => id === linkedPoint)?.kind;
+  const shownKinds = linkedPoint && !linkedKind ? [] : activeCategories(enabledKinds, linkedKind);
+  function selectKinds(kinds: string[]) {
+    setLinkedPoint("");
+    setEnabledKinds(kinds);
+    setLimit(30);
+  }
+  function resumeFilters() {
+    if (linkedPoint) selectKinds([...shownKinds]);
+  }
+  function clearMap() {
+    selectKinds([]);
+    setSelectedId("");
+    setSearch("");
+    setStatus("all");
+    setEggCategory("all");
+    setEggStatus("all");
+    setOnlyEggs(false);
+  }
+
+  const filtered = available.filter((point) => (collectibles || shownKinds.includes(point.kind)) &&
+    (linkedPoint ? true : (pointMatches(point, search) || categoryStyle(point.kind).label.toLocaleLowerCase("pt-BR").includes(search.toLocaleLowerCase("pt-BR"))) &&
+    (!onlyEggs || point.egg) && (!point.egg || matchesEggFilters(point.egg, eggCategory, eggStatus)) &&
+    (status === "all" || ((point.track || point.egg || point.missionId) && (status === "found" ? found.has(point.id) : !found.has(point.id))))));
+  function countsFor(kinds: string[]) {
+    const candidates = available.filter(({ kind }) => kinds.includes(kind));
+    if (!showSpoilers && candidates.length === 0) return "—";
+    const trackable = candidates.filter((point) => point.track || point.egg || point.missionId);
+    return trackable.length ? `${formatter.format(candidates.length)} · ${trackable.filter(({ id }) => found.has(id)).length} encontrados` : formatter.format(candidates.length);
+  }
   const selected = filtered.find(({ id }) => id === selectedId);
-  const projected = useMemo(() => frame
+  const projected = frame
     ? filtered.flatMap((point) => {
         const projectedPoint = positionOnPoster(point, frame.transform);
         return projectedPoint ? [projectedPoint] : [];
-      }) : filtered, [filtered, frame]);
+      }) : filtered;
   const canvasSelected = projected.find(({ id }) => id === selectedId);
   const mission = selected?.missionId ? findMission(selected.missionId) : undefined;
-  const details = selected?.egg ? <div className="space-y-2">
+  const selectedStyle = selected ? categoryStyle(selected.kind) : undefined;
+  const SelectedIcon = selectedStyle?.icon;
+  const details = selected?.egg ? <div className="space-y-2 border-l-2 pl-2" style={{ borderColor: selectedStyle?.color }}>
     <EasterEggDetails egg={selected.egg} inMap showSpoilers={showSpoilers} />
     {canvasSelected && <button className={button} type="button" onClick={() => requestFocus((value) => value + 1)}><Focus size={16} /> Centralizar ponto</button>}
     <a className={button} href={pointSource(selected)}>Fonte da posição · {selected.sourceId}<ArrowUpRight size={15} /></a>
   </div> : selected && (
     <section aria-labelledby="real-point-title" className="min-w-0 p-2">
       <h2 id="real-point-title" className="break-words text-lg font-semibold">{selected.name}</h2>
-      <p className="text-sm text-zinc-300">{categoryNames[selected.kind]}{selected.area && ` · ${selected.area}`}{selected.subtype && ` · ${selected.subtype}`}</p>
+      <p className="flex items-center gap-2 text-sm" style={{ color: selectedStyle?.color }}>{SelectedIcon && <SelectedIcon size={15} aria-hidden="true" />}{categoryNames[selected.kind]}{selected.area && ` · ${selected.area}`}{selected.subtype && ` · ${selected.subtype}`}</p>
       <p className="mt-2 text-sm text-orange-200">{selected.confidence === "approximate" ? "Posição aproximada da comunidade." : "Posição sem confirmação."}</p>
       {mission && <p className="text-sm">Capítulo {mission.chapter} · {mission.description}</p>}
       {mission?.prerequisiteIds?.length ? <p className="text-sm">Pré-requisitos: {mission.prerequisiteIds.map((id) => findMission(id)?.title).filter(Boolean).join(", ")}.</p> : null}
@@ -245,9 +262,6 @@ export function RealMap({ collectibles = false }: { collectibles?: boolean }) {
   if (loading) return <p role="status" className="panel p-4">Carregando catálogo comunitário…</p>;
 
   return <div className="space-y-4">
-    <p className="text-sm text-zinc-300">Com spoilers ocultos, pontos protegidos ficam fora da busca, dos marcadores e dos totais.</p>
-    {!collectibles && !showSpoilers && filtered.length === 0 &&
-      <button type="button" className={button} onClick={toggleSpoilers}>Mostrar spoilers para ver os pontos</button>}
     {!collectibles && !frame && localPoster.status === "failed" && <div role="alert" className="panel space-y-2 p-4 text-sm">
       <p className="font-semibold text-orange-200">O pôster local não pôde ser carregado. O mapa está usando a grade alternativa.</p>
       <p>{localPoster.message} Confira se Leonida_Map_Poster.jpg e Leonida_Map_Calibration.json estão na pasta principal do projeto e tente novamente.</p>
@@ -255,61 +269,101 @@ export function RealMap({ collectibles = false }: { collectibles?: boolean }) {
     </div>}
     {!collectibles && !frame && localPoster.status === "disabled" && <p className="text-sm text-zinc-300">O pôster oficial está disponível no ambiente de desenvolvimento. Você está usando a grade cartográfica. Para abrir uma cópia no navegador, use Visualizar pôster local.</p>}
     {collectibles && showSpoilers && <Coverage points={available} found={found} />}
-    <div className={collectibles ? "space-y-4" : "grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_18rem]"}>
-      {!collectibles && <div className="min-w-0 space-y-3">
+    <div className={collectibles ? "space-y-4" : `map-layout relative grid min-w-0 gap-3 ${panelCollapsed ? "map-layout-wide" : ""}`}>
+      {!collectibles && <div className="map-stage relative min-w-0 space-y-2">
+        <button type="button" aria-expanded={mobileFilters} aria-controls="map-filters" onClick={() => { setMobileFilters(!mobileFilters); setPanelCollapsed(false); }}
+          className="map-filters-toggle absolute left-2 top-2 z-[600] flex min-h-11 items-center gap-2 rounded-lg border border-white/20 bg-[#151620] px-3 text-sm">
+          <SlidersHorizontal size={17} aria-hidden="true" /> Filtros
+        </button>
+        {panelCollapsed && <button type="button" onClick={() => setPanelCollapsed(false)} className="absolute left-2 top-2 z-[600] hidden min-h-11 items-center gap-2 rounded-lg border border-white/20 bg-[#151620] px-3 text-sm lg:flex"><SlidersHorizontal size={17} /> Mostrar painel</button>}
         {localPoster.status === "loading" && override === undefined
           ? <p role="status" className="panel p-5">Carregando pôster e calibração…</p>
           : <RealCanvas points={projected} selected={canvasSelected} focusRequest={focusRequest} found={found}
-        onSelect={setSelectedId} onClose={() => { setSelectedId(""); setLinkedPoint(""); }} details={details} image={frame ? { url: frame.url, bounds: posterBounds } : undefined} />}
-        {frame && <p className="text-sm text-zinc-400">Pôster oficial da Rockstar Games · {formatter.format(projected.length)} {projected.length === 1 ? "ponto" : "pontos"} dentro da imagem.</p>}
-        <p aria-label="Legenda" className="flex flex-wrap gap-x-3 gap-y-1 text-xs">{Object.entries(groups).map(([key, group]) => <span key={key} style={{ color: group.color }}>{group.symbol} {group.label}</span>)}</p></div>}
-      <aside aria-label="Busca e filtros" className="panel min-w-0 space-y-3 p-4">
-        <details open={collectibles || desktopFilters || undefined} className="map-filter-panel space-y-3"><summary className="cursor-pointer font-semibold">Busca e filtros</summary>
+        onSelect={setSelectedId} onClose={() => setSelectedId("")} details={details} image={frame ? { url: frame.url, bounds: posterBounds } : undefined} />}
+        {!shownKinds.length && <p role="status" className="px-1 text-sm text-zinc-300">Selecione categorias nos filtros para revelar os pontos.</p>}
+        {shownKinds.length > 0 && <ul aria-label="Legenda" className="flex flex-wrap gap-x-3 gap-y-1 px-1 text-xs">
+          {Object.entries(groups).flatMap(([key, group]) => {
+            const Icon = group.icon;
+            const groupVisible = group.kinds.some((kind) => shownKinds.includes(kind) && kind !== "side-mission");
+            return groupVisible ? [<li key={key} className="flex items-center gap-1" style={{ color: group.color }}><Icon size={14} aria-hidden="true" />{key === "missions" ? "Missões principais" : group.label}</li>] : [];
+          })}
+          {shownKinds.includes("side-mission") && (() => {
+            const style = categoryStyle("side-mission");
+            return <li className="flex items-center gap-1" style={{ color: style.color }}><style.icon size={14} aria-hidden="true" />{style.label}</li>;
+          })()}
+        </ul>}
+      </div>}
+      <aside id="map-filters" aria-label="Busca e filtros"
+        className={`panel min-w-0 space-y-3 p-4 ${collectibles ? "" : `map-sidebar ${mobileFilters ? "map-sidebar-open" : ""} ${panelCollapsed ? "map-sidebar-collapsed" : ""}`}`}>
+        {!collectibles && <div className="flex items-center justify-between gap-2">
+          <h2 className="font-semibold">Categorias</h2>
+          <button type="button" aria-label="Recolher painel" className="hidden min-h-10 w-10 place-items-center rounded-md hover:bg-white/10 lg:grid" onClick={() => setPanelCollapsed(true)}><PanelLeftClose size={18} /></button>
+          <button type="button" aria-label="Fechar filtros" className="grid min-h-10 w-10 place-items-center lg:hidden" onClick={() => setMobileFilters(false)}><X size={18} /></button>
+        </div>}
         <label className="flex items-center gap-2 text-sm font-semibold" htmlFor="map-search"><Search size={16} /> Buscar pontos</label>
         <input id="map-search" className="min-h-11 w-full min-w-0 rounded-lg border border-white/20 bg-[#101119] px-3 text-sm"
-          placeholder="Nome, categoria ou região" value={search} onChange={(event) => { setSearch(event.target.value); setLimit(30); }} />
+          placeholder="Nome, categoria ou região" value={search} onChange={(event) => { resumeFilters(); setSearch(event.target.value); setLimit(30); }} />
         <div>
           <label className="block text-sm" htmlFor="map-status">Estado</label>
-          <select id="map-status" value={status} onChange={(event) => { setStatus(event.target.value); setLimit(30); }}
+          <select id="map-status" value={status} onChange={(event) => { resumeFilters(); setStatus(event.target.value); setLimit(30); }}
             className="mt-1 min-h-11 w-full rounded-lg border border-white/20 bg-[#101119] px-2">
             <option value="all">Todos</option><option value="pending">Pendentes</option><option value="found">Encontrados ou concluídos</option>
           </select>
         </div>
-        {!collectibles && <details className="space-y-2 rounded-lg border border-amber-300/25 p-3">
-          <summary className="cursor-pointer text-sm font-semibold text-amber-200">Filtros de Easter Eggs</summary>
+        {!collectibles && shownKinds.includes("easter-egg") && <details className="space-y-2 rounded-lg border border-fuchsia-300/25 p-3">
+          <summary className="cursor-pointer text-sm font-semibold text-fuchsia-300">Filtros de Easter Eggs</summary>
           <label className="flex min-h-11 items-center gap-2 text-sm">
             <input type="checkbox" className="size-5 accent-amber-300" checked={onlyEggs} onChange={(event) => {
-              setOnlyEggs(event.target.checked); setLimit(30);
+              resumeFilters(); setOnlyEggs(event.target.checked); setLimit(30);
             }} /> Somente Easter Eggs
           </label>
-          <EggFilters category={eggCategory} status={eggStatus} onCategory={(value) => { setEggCategory(value); setLimit(30); }}
-            onStatus={(value) => { setEggStatus(value); setLimit(30); }} />
+          <EggFilters category={eggCategory} status={eggStatus} onCategory={(value) => { resumeFilters(); setEggCategory(value); setLimit(30); }}
+            onStatus={(value) => { resumeFilters(); setEggStatus(value); setLimit(30); }} />
           <p className="text-xs text-zinc-400">Só entram no mapa os Easter Eggs com posição verificada. Use o filtro Estado para ver os encontrados ou pendentes.</p>
           <Link href="/easter-eggs" className="inline-flex min-h-11 items-center text-sm text-amber-200 underline">Abrir galeria de Easter Eggs</Link>
         </details>}
         {!collectibles && <div className="space-y-2">
           <div className="flex flex-wrap gap-2">
-            <button className={button} type="button" onClick={() => { setEnabledKinds(filterKinds); setLimit(30); }}>Selecionar todas</button>
-            <button className={button} type="button" onClick={() => { setLinkedPoint(""); setEnabledKinds([]); }}>Ocultar todas</button>
+            <button className={button} type="button" onClick={() => selectKinds(filterKinds)}>Selecionar todas</button>
+            <button className={button} type="button" onClick={clearMap}>Limpar mapa</button>
           </div>
-          {Object.entries(groups).map(([key, group]) => <details key={key} className="rounded-lg border border-white/10 px-2 py-1">
-            <summary className="cursor-pointer py-2 text-sm" style={{ color: group.color }}>{group.symbol} {group.label}</summary>
-            {group.kinds.map((kind) => <label key={kind} className="flex min-h-10 items-center gap-2 text-sm">
-              <input type="checkbox" className="size-5 accent-pink-400" checked={enabledKinds.includes(kind)} onChange={(event) => {
-                setLinkedPoint(""); setLimit(30);
-                setEnabledKinds(event.target.checked ? [...enabledKinds, kind] : enabledKinds.filter((value) => value !== kind));
-              }} />
-              {categoryNames[kind]} ({formatter.format(counts.find(([value]) => value === kind)?.[1] ?? 0)})
-            </label>)}
-          </details>)}
+          {!showSpoilers && <button type="button" className="min-h-10 text-sm text-pink-300 underline" onClick={toggleSpoilers}>Mostrar spoilers para ver pontos protegidos</button>}
+          {Object.entries(groups).map(([key, group]) => {
+            const Icon = group.icon;
+            const allSelected = group.kinds.every((kind) => shownKinds.includes(kind));
+            const partial = !allSelected && group.kinds.some((kind) => shownKinds.includes(kind));
+            return <div key={key} className="map-filter-group rounded-lg border border-white/10 px-2">
+              <div className="flex items-center gap-2">
+                <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-sm">
+                  <input type="checkbox" className="size-4 shrink-0" style={{ accentColor: group.color }} checked={allSelected}
+                    ref={(node) => { if (node) node.indeterminate = partial; }}
+                    onChange={(event) => selectKinds(categoryToggle(shownKinds, group.kinds, event.target.checked))} />
+                  <Icon size={16} className="shrink-0" color={group.color} aria-hidden="true" />
+                  <span>{group.label}<span className="block text-xs text-zinc-400">{countsFor(group.kinds)}</span></span>
+                </label>
+              </div>
+              {group.kinds.length > 1 && <details className="border-t border-white/10">
+                <summary className="flex min-h-8 cursor-pointer items-center pl-6 text-xs text-zinc-400">Subcategorias · {group.label}</summary>
+                {group.kinds.map((kind) => {
+                  const style = categoryStyle(kind);
+                  return <label key={kind} className="flex min-h-10 items-center gap-2 pl-5 text-sm">
+                    <input type="checkbox" className="size-4 shrink-0" style={{ accentColor: style.color }} checked={shownKinds.includes(kind)}
+                      onChange={(event) => selectKinds(categoryToggle(shownKinds, [kind], event.target.checked))} />
+                    <style.icon size={14} className="shrink-0" color={style.color} aria-hidden="true" />
+                    <span>{categoryNames[kind]} <span className="text-xs text-zinc-400">({countsFor([kind])})</span></span>
+                  </label>;
+                })}
+              </details>}
+            </div>;
+          })}
         </div>}
         <p role="status" className="text-sm text-zinc-300">{formatter.format(filtered.length)} {filtered.length === 1 ? "ponto visível" : "pontos visíveis"}</p>
-        {filtered.length === 0 && <p className="text-sm text-zinc-400">Nenhum ponto com os filtros atuais. A preferência de spoilers também limita os pontos exibidos.</p>}
+        {filtered.length > 0 && <details open={collectibles || undefined}><summary className="min-h-9 cursor-pointer text-sm">Lista de pontos</summary>
         <ul aria-label="Pontos visíveis" className="max-h-[25rem] space-y-1 overflow-y-auto">
           {filtered.slice(0, limit).map((point) => {
             const mapId = collectibles ? communityPointMapId(point) : undefined;
             return <li key={point.id} className="flex items-center gap-1">
-            <button type="button" aria-pressed={point.id === selectedId} onClick={() => setSelectedId(point.id)}
+            <button type="button" aria-pressed={point.id === selectedId} onClick={() => { setSelectedId(point.id); setMobileFilters(false); }}
               className="flex min-h-11 flex-1 items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-white/10 aria-pressed:bg-pink-300/15">
               {point.egg ? <Egg size={15} className="shrink-0 text-amber-300" aria-hidden="true" /> : collectibleKinds.has(point.kind) ? <Gem size={15} className="shrink-0 text-pink-300" /> : <MapPin size={15} className="shrink-0 text-violet-300" />}
               <span className="min-w-0 break-words">{point.name}{found.has(point.id) && " ✓"}</span>
@@ -319,16 +373,17 @@ export function RealMap({ collectibles = false }: { collectibles?: boolean }) {
           })}
         </ul>
         {filtered.length > limit && <button className={button} type="button" onClick={() => setLimit((current) => current + 30)}>Mostrar mais</button>}
-        </details>
+        </details>}
       </aside>
       {collectibles && details}
     </div>
-    {!collectibles && <>
+    {!collectibles && <details className="panel p-3">
+      <summary className="cursor-pointer text-sm">Opções avançadas e créditos</summary>
       {localPoster.status === "ready" && override !== undefined && <button type="button" className={button}
         onClick={() => setOverride(undefined)}>Voltar ao pôster padrão</button>}
       <LocalPoster active={Boolean(override)} onFrame={setOverride} />
-    </>}
-    <p className="text-sm text-zinc-400">Dados adaptados de <a className="text-pink-300 underline" href={mapSource}>Open GTA 6 Map, fbritoferreira e colaboradores</a>  e de <a className="text-pink-300 underline" href={gtadbSource}>gtadb.org e colaboradores</a> sob <a className="text-pink-300 underline" href={dataLicense}>CC BY 4.0</a>. Categorias traduzidas, registros duplicados filtrados e imagens omitidas.</p>
+    <p className="mt-2 text-sm text-zinc-400">Pôster local: Rockstar Games. Dados adaptados de <a className="text-pink-300 underline" href={mapSource}>Open GTA 6 Map, fbritoferreira e colaboradores</a>  e de <a className="text-pink-300 underline" href={gtadbSource}>gtadb.org e colaboradores</a> sob <a className="text-pink-300 underline" href={dataLicense}>CC BY 4.0</a>. Categorias traduzidas, registros duplicados filtrados e imagens omitidas.</p>
+    </details>}
   </div>;
 }
 

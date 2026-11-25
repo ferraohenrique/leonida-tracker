@@ -71,7 +71,7 @@ export function gameToMap(gx: number, gy: number) {
 }
 
 export function groupPoints(points: readonly RealPoint[], zoom: number) {
-  const size = 55 / 2 ** zoom;
+  const size = 45 / 2 ** zoom;
   const cells = new Map<string, RealPoint[]>();
   for (const point of points) {
     const key = Math.floor(point.x / size) + "/" + Math.floor(point.y / size);

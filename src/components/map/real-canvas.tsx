@@ -1,12 +1,12 @@
 "use client";
 
 import { createPortal } from "react-dom";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CRS, DomEvent, divIcon, type LatLngBoundsLiteral } from "leaflet";
 import { ImageOverlay, MapContainer, Marker, Popup, useMap, useMapEvents } from "react-leaflet";
-import { Egg, Focus, Maximize, Minimize, Minus, Plus, X } from "lucide-react";
+import { Check, Focus, Maximize, Minimize, Minus, Plus, X } from "lucide-react";
 import { categoryNames, groupPoints, mapToLeaflet, type RealPoint } from "@/map/real";
-import { groupFor } from "@/map/curation";
+import { categoryStyle } from "@/map/categories";
 import "leaflet/dist/leaflet.css";
 
 interface CanvasProps {
@@ -21,28 +21,38 @@ interface CanvasProps {
 
 const gridBounds: LatLngBoundsLiteral = [[-1024, 0], [0, 1024]];
 
-function EggMarker({ point, completed, selected, onSelect }: {
+function MapPin({ point, label, color, size, completed, selected, count, onClick }: {
   point: RealPoint;
-  completed: boolean;
-  selected: boolean;
-  onSelect: (id: string) => void;
+  label: string;
+  color: string;
+  size: number;
+  completed?: boolean;
+  selected?: boolean;
+  count?: number;
+  onClick: () => void;
 }) {
-  const [button] = useState(() => {
-    const element = document.createElement("button");
-    element.type = "button";
-    element.className = "tracker-pin-button real-map-egg";
-    return element;
-  });
-  const [icon] = useState(() => divIcon({ html: button, className: "tracker-pin", iconSize: [44, 44], iconAnchor: [22, 22] }));
+  const Icon = categoryStyle(point.kind).icon;
+  const [button] = useState(() => document.createElement("button"));
+  const icon = useMemo(() => divIcon({ html: button, className: "map-pin-shell", iconSize: [size, size], iconAnchor: [size / 2, size / 2] }), [button, size]);
   useEffect(() => {
-    button.setAttribute("aria-label", `${point.name} · Easter Eggs${completed ? " · Encontrado" : ""}`);
-    button.setAttribute("aria-pressed", String(selected));
-    button.classList.toggle("tracker-pin-completed", completed);
-  }, [button, completed, point.name, selected]);
+    button.setAttribute("type", "button");
+    button.setAttribute("class", count ? "compact-map-pin compact-map-cluster" : "compact-map-pin");
+    button.setAttribute("style", `--category-color: ${color}`);
+    button.setAttribute("aria-label", label);
+    button.classList.toggle("compact-map-pin-selected", Boolean(selected));
+    if (count) {
+      button.removeAttribute("aria-pressed");
+      button.removeAttribute("title");
+    } else {
+      button.setAttribute("aria-pressed", String(selected));
+      button.setAttribute("title", point.name);
+    }
+  }, [button, color, count, label, point.name, selected]);
 
   return <>
-    <Marker position={mapToLeaflet(point)} keyboard={false} icon={icon} eventHandlers={{ click: () => onSelect(point.id) }} />
-    {createPortal(<><Egg size={19} aria-hidden="true" />{completed && <span className="tracker-pin-check" aria-hidden="true">✓</span>}</>, button)}
+    <Marker position={mapToLeaflet(point)} keyboard={false} icon={icon} eventHandlers={{ click: onClick }}
+      zIndexOffset={selected ? 1000 : 0} />
+    {createPortal(count ? count : <><Icon size={14} aria-hidden="true" />{completed && <span className="map-pin-done"><Check size={9} aria-hidden="true" /></span>}</>, button)}
   </>;
 }
 
@@ -131,18 +141,12 @@ function Layers({ points, selected, focusRequest, found, onSelect, onClose, boun
       const clustered = cell.length > 1;
       const atLimit = map.getZoom() >= map.getMaxZoom();
       const completed = found.has(point.id);
-      if (!clustered && point.egg) return <EggMarker key={key} point={point} completed={completed} selected={point.id === selected?.id} onSelect={onSelect} />;
-      const button = document.createElement("button");
-      button.type = "button";
-      const group = groupFor(point.kind);
-      button.className = "tracker-pin-button " + (clustered ? "real-map-cluster" : "real-map-place");
-      if (!clustered && group) button.style.color = group.color;
-      button.textContent = clustered ? String(cell.length) : completed ? "✓" : group?.symbol ?? "●";
-      button.setAttribute("aria-label", clustered ? `${atLimit ? "Escolher entre" : "Ampliar grupo de"} ${cell.length} pontos` : `${point.name} · ${categoryNames[point.kind]}${completed ? " · Encontrado" : ""}`);
-      if (!clustered) button.setAttribute("aria-pressed", String(point.id === selected?.id));
-      return <Marker key={key} position={mapToLeaflet(point)} keyboard={false}
-        icon={divIcon({ html: button, className: "tracker-pin", iconSize: [44, 44], iconAnchor: [22, 22] })}
-        eventHandlers={{ click: () => {
+      const color = categoryStyle(point.kind).color;
+      const mixed = new Set(cell.map(({ kind }) => categoryStyle(kind).label)).size > 1;
+      return <MapPin key={clustered ? `cluster:${key}` : point.id} point={point} size={clustered ? 30 : 26}
+        label={clustered ? `${atLimit ? "Escolher entre" : "Ampliar grupo de"} ${cell.length} pontos` : `${point.name} · ${categoryNames[point.kind]}${completed ? " · Encontrado" : ""}`}
+        color={mixed ? "#CBD5E1" : color} count={clustered ? cell.length : undefined}
+        selected={point.id === selected?.id} completed={completed} onClick={() => {
           setOverlap([]);
           if (!clustered) onSelect(point.id);
           else {
@@ -150,7 +154,7 @@ function Layers({ points, selected, focusRequest, found, onSelect, onClose, boun
             if (atLimit) setOverlap(cell);
             else map.setView(mapToLeaflet(point), map.getZoom() + 0.75, { animate: false });
           }
-        } }} />;
+        }} />;
     })}
     {overlap.length > 0 && overlap.every((point) => points.some(({ id }) => id === point.id)) &&
       <div className="tracker-point-sheet tracker-point-sheet-visible" role="region" aria-label="Pontos sobrepostos"

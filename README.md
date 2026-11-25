@@ -110,3 +110,5 @@ Execute `npm run dev -- --hostname 0.0.0.0` para permitir conexões de outro dis
 ### Navegar no mapa
 
 Use a roda sobre o mapa ou os botões para ajustar o zoom. Em telas de toque, use a pinça. Selecione um marcador para ver os detalhes na mesma escala e use **Centralizar ponto** para deslocar a vista. As categorias e os filtros de estado são salvos no navegador. Estabelecimentos genéricos ficam no catálogo de auditoria. As correspondências de missões usam a mesma marcação do checklist. [Curadoria e cobertura](docs/MAP-AUDIT.md#etapa-0113--curadoria-da-interface-principal)
+
+Na primeira visita, o mapa abre apenas com a base. Ative categorias ou subcategorias no painel à esquerda, ou toque em **Filtros** no celular. **Limpar mapa** desativa todos os pontos e reinicia os filtros sem alterar o progresso. Links diretos mostram temporariamente a categoria necessária e seguem sua preferência de spoilers. A importação manual e os créditos ficam em **Opções avançadas e créditos**.

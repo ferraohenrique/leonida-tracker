@@ -1,8 +1,9 @@
 import { expect, it } from "vitest";
 import data from "../public/maps/locais.json";
 import { curatedMapPoints } from "@/easter-eggs/map";
-import { curatedPoints, initialKinds, missionStarts } from "@/map/curation";
+import { curatedPoints, missionStarts } from "@/map/curation";
 import { findMission } from "@/missions/catalog";
+import { activeCategories, categoryStyle, categoryToggle, initialKinds } from "@/map/categories";
 import type { RealPoint } from "@/map/real";
 
 it("retira negócios genéricos e veículos comuns, preservando vínculos, IDs e pontes acrobáticas", () => {
@@ -20,5 +21,14 @@ it("retira negócios genéricos e veículos comuns, preservando vínculos, IDs e
   const linked = curated.filter(({ missionId }) => missionId);
   expect(linked).toHaveLength(missionStarts.length);
   for (const point of linked) expect(findMission(point.missionId!)).toBeDefined();
-  expect(initialKinds).not.toContain("bridge");
+  expect(initialKinds).toEqual([]);
+});
+
+
+it("permite combinar categorias e isola a seleção temporária de um link", () => {
+  const enabled = categoryToggle(["card"], ["vehicle", "card"], true);
+  expect(enabled).toEqual(["card", "vehicle"]);
+  expect(activeCategories(enabled, "side-mission")).toEqual(["side-mission"]);
+  expect(categoryToggle(enabled, ["card"], false)).toEqual(["vehicle"]);
+  expect(categoryStyle("main-mission").color).not.toBe(categoryStyle("side-mission").color);
 });
