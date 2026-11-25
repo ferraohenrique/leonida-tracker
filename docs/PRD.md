@@ -43,6 +43,10 @@ Inclui a primeira versão de desenvolvimento e os requisitos abaixo. O mapa inte
 
 - Autenticação, sincronização entre dispositivos, banco de dados e painel administrativo.
 
+## Complemento cartográfico
+
+A galeria de Easter Eggs distingue descobertas documentadas, relatos e teorias. Somente localizações verificadas têm marcador. As descobertas têm progresso próprio e podem ser reveladas uma por vez.
+
 ## Dados e conteúdo
 
 Registre as fontes das informações reais e a autorização de uso dos recursos externos. Use identificadores estáveis para associar entradas às marcações do jogador. A inclusão de dados reais depende de verificação. A primeira versão pode ser validada com exemplos fictícios. A publicação do MVP depende da verificação dos dados que sustentam seus guias, mapa e indicadores.

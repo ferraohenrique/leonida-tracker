@@ -50,3 +50,7 @@ As contagens por fonte, os bloqueios de acesso, as equivalências e os itens pen
 ## Dados cartográficos e colecionáveis
 
 O [Open GTA 6 Map](https://github.com/fbritoferreira/gta6) fornece as listas prioritárias de locais e categorias. O [GTADB](https://github.com/rolux/gtadb.org) fornece os lugares complementares e IDs compartilhados. O [portal de mídia da Rockstar](https://www.rockstargames.com/VI/media) identifica o pôster oficial para uso local. Revisões e diferenças de cobertura estão na [auditoria do mapa](MAP-AUDIT.md), [auditoria de colecionáveis](COLLECTIBLES-AUDIT.md) e [licenças de terceiros](THIRD-PARTY-LICENSES.md).
+
+## Easter Eggs
+
+A [auditoria de Easter Eggs](EASTER-EGGS-AUDIT.md) registra fontes individuais de guias, capturas, clipes e relatos. A evidência da descoberta e a evidência da posição são avaliadas separadamente.

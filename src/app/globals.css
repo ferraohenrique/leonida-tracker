@@ -152,3 +152,4 @@ body {
 .real-map-grid .real-map-cluster { background: #563661; color: #fff; }
 .real-map-grid .real-map-item { background: #633353; color: #fbcfe8; }
 .real-map-grid .real-map-place { background: #373059; color: #ddd6fe; }
+.real-map-grid .real-map-egg { background: #50370d; border-color: #fcd34d; color: #fde68a; }

@@ -90,3 +90,9 @@ Lint sem avisos, build de produção e 26 testes unitários passaram. No Chromiu
 | Desempenho e distribuição | Catálogo de 1.412.753 bytes e 158.180 bytes em uma medição gzip local. Busca e agrupamento em memória, marcadores restritos à região visível, 30 resultados listados por vez. A imagem é opcional. A versão impressa de 5.775 × 7.900 ficou fora do fluxo. Nenhum benchmark em dispositivo físico foi executado. |
 
 Os tamanhos móveis foram emulados no Chromium com entrada por toque. Safari e iPhone físico não foram testados. O pôster e o JSON de referência permanecem locais e ignorados pelo Git. Consulte as [limitações de calibração](MAP-CALIBRATION.md) e a [auditoria de cobertura](COLLECTIBLES-AUDIT.md).
+
+## Complemento 011.1 — Easter Eggs
+
+- `npm run lint`, `npm test` e `npm run build` passaram. São 35 testes automatizados, incluindo a integridade dos IDs e das fontes, o reaproveitamento de posições existentes, a exclusão de aliases protegidos e a separação das descobertas dos demais indicadores.
+- No Chromium em 1440, 390 e 320 px, foram verificados busca e filtros, revelação e ocultação individual, acesso pelo link da galeria, ícone Egg no marcador, marcação e desmarcação, persistência após recarga e reset geral com preservação da preferência de spoilers. A rota direta de um marcador protegido manteve o detalhe oculto. A teoria ficou sem botão de progresso ou de localização.
+- Os fluxos da Etapa 011 passaram novamente nas mesmas larguras, incluindo grade, seleção do pôster local, calibração, filtros e reconciliação do progresso de colecionáveis. Safari e aparelho físico ficaram fora desta validação. [Auditoria das descobertas](EASTER-EGGS-AUDIT.md)

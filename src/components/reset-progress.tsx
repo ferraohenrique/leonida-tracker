@@ -17,7 +17,7 @@ export function ResetProgress({ real = false }: { real?: boolean }) {
   const eligible = real
     ? achievements.ready && (missions.completedIds.length > 0 || missions.activities.length > 0 ||
       achievements.saved.obtained.length > 0 || Object.keys(achievements.saved.values).length > 0 ||
-      Object.keys(achievements.saved.items).length > 0 || Boolean(achievements.saved.mapModes?.length))
+      Object.keys(achievements.saved.items).length > 0 || Boolean(achievements.saved.mapModes?.length) || Boolean(achievements.saved.easterEggs?.length))
     : demo.completedIds.length > 0 || demo.activities.length > 0;
   const scope = real ? "real" : "demonstrativo";
 
@@ -39,7 +39,7 @@ export function ResetProgress({ real = false }: { real?: boolean }) {
         className="panel inset-0 m-auto w-[calc(100%-2rem)] max-w-md p-5 text-zinc-100 backdrop:bg-black/70 sm:p-6">
         <h2 id={title} className="text-xl font-bold">Reiniciar progresso {scope}?</h2>
         <p id={description} className="mt-3 text-sm leading-relaxed text-zinc-300">
-          {real ? "As marcações de missões, troféus, metas, colecionáveis e o histórico real serão apagados." : "As marcações e o histórico do catálogo demonstrativo serão apagados."} Sua preferência de spoilers será preservada.
+          {real ? "As marcações de missões, troféus, metas, colecionáveis, Easter Eggs e o histórico real serão apagados." : "As marcações e o histórico do catálogo demonstrativo serão apagados."} Sua preferência de spoilers será preservada.
         </p>
         <form method="dialog" className="mt-5 flex flex-wrap justify-end gap-2">
           <button type="submit" autoFocus className="min-h-11 cursor-pointer rounded-lg border border-white/20 px-3 text-sm hover:bg-white/10">

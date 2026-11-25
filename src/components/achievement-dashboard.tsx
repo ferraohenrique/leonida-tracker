@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { Egg } from "lucide-react";
+import { easterEggs, eggProgressLabel } from "@/easter-eggs/catalog";
 import { useAchievements } from "@/achievements/context";
 import { requirements } from "@/achievements/completion";
 import { checklistCount, platinumCounts } from "@/achievements/progress";
@@ -17,7 +19,7 @@ export function AchievementDashboard() {
   const completed = checklistCount(saved, new Set(missionProgress.completedIds));
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <section className="panel p-5" aria-labelledby="dashboard-real-platinum" aria-busy={!ready}>
         <h2 id="dashboard-real-platinum" className="text-xl font-bold">Platina no PS5</h2>
         <p role="status" className="mt-2 text-zinc-300">
@@ -38,6 +40,11 @@ export function AchievementDashboard() {
         <h2 id="dashboard-real-collectibles" className="text-xl font-bold">Colecionáveis</h2>
         <p className="mt-2 text-zinc-300">{showSpoilers && ready ? `${foundItems} ${foundItems === 1 ? "item encontrado" : "itens encontrados"} no mapa` : "Catálogo comunitário em auditoria."}</p>
         <Link href="/colecionaveis" className="mt-3 inline-flex min-h-11 items-center text-sm text-pink-300 underline">Abrir colecionáveis</Link>
+      </section>
+      <section className="panel p-5" aria-labelledby="dashboard-easter-eggs">
+        <h2 id="dashboard-easter-eggs" className="flex items-center gap-2 text-xl font-bold"><Egg size={20} className="shrink-0 text-amber-300" aria-hidden="true" /> Easter Eggs</h2>
+        <p role="status" className="mt-2 text-zinc-300">{ready ? `${eggProgressLabel(saved.easterEggs?.length ?? 0)} · ${easterEggs.length} entradas cadastradas` : "Restaurando progresso…"}</p>
+        <Link href="/easter-eggs" className="mt-3 inline-flex min-h-11 items-center text-sm text-pink-300 underline">Abrir galeria de Easter Eggs</Link>
       </section>
     </div>
   );

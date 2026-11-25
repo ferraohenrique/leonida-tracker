@@ -1,9 +1,10 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import { CRS, divIcon, type LatLngBoundsLiteral } from "leaflet";
 import { ImageOverlay, MapContainer, Marker, useMap, useMapEvents } from "react-leaflet";
-import { Focus, Minus, Plus } from "lucide-react";
+import { Egg, Focus, Minus, Plus } from "lucide-react";
 import { categoryNames, collectibleKinds, groupPoints, mapToLeaflet, type RealPoint } from "@/map/real";
 import "leaflet/dist/leaflet.css";
 
@@ -16,6 +17,30 @@ interface CanvasProps {
 }
 
 const gridBounds: LatLngBoundsLiteral = [[-1024, 0], [0, 1024]];
+
+function EggMarker({ point, completed, selected, onSelect }: {
+  point: RealPoint;
+  completed: boolean;
+  selected: boolean;
+  onSelect: (id: string) => void;
+}) {
+  const [button] = useState(() => {
+    const element = document.createElement("button");
+    element.type = "button";
+    element.className = "tracker-pin-button real-map-egg";
+    return element;
+  });
+  const [icon] = useState(() => divIcon({ html: button, className: "tracker-pin", iconSize: [44, 44], iconAnchor: [22, 22] }));
+  useEffect(() => {
+    button.setAttribute("aria-label", `${point.name} · Easter Eggs${completed ? " · Encontrado" : ""}`);
+    button.setAttribute("aria-pressed", String(selected));
+  }, [button, completed, point.name, selected]);
+
+  return <>
+    <Marker position={mapToLeaflet(point)} keyboard={false} icon={icon} eventHandlers={{ click: () => onSelect(point.id) }} />
+    {createPortal(<><Egg size={19} aria-hidden="true" />{completed && <span className="tracker-pin-check" aria-hidden="true">✓</span>}</>, button)}
+  </>;
+}
 
 function Layers({ points, selected, focusRequest, found, onSelect, bounds }: CanvasProps & { bounds: LatLngBoundsLiteral }) {
   const map = useMap();
@@ -51,8 +76,9 @@ function Layers({ points, selected, focusRequest, found, onSelect, bounds }: Can
     {cells.map(([key, cell]) => {
       const point = cell.find(({ id }) => id === selected?.id) ?? cell[0];
       const clustered = cell.length > 1 && map.getZoom() < map.getMaxZoom() && point.id !== selected?.id;
-      const button = document.createElement("button");
       const completed = found.has(point.id);
+      if (!clustered && point.egg) return <EggMarker key={key} point={point} completed={completed} selected={point.id === selected?.id} onSelect={onSelect} />;
+      const button = document.createElement("button");
       const collectible = collectibleKinds.has(point.kind);
       button.type = "button";
       button.className = "tracker-pin-button " + (clustered ? "real-map-cluster" : collectible ? "real-map-item" : "real-map-place");

@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { mapItemsFor, mappedRequirementIds } from "@/map/real";
+import { findEgg, isMarkableEggId } from "@/easter-eggs/catalog";
 import type { Requirement } from "./completion";
 import { achievementKey, emptyAchievements, parseAchievements, trophyIds, validCount, type AchievementProgress } from "./progress";
 
@@ -10,6 +11,9 @@ interface ContextValue {
   saved: AchievementProgress;
   setMapItem: (requirement: string, id: string, completed: boolean) => void;
   setMapCountMode: (requirement: string, enabled: boolean) => void;
+  revealedEggs: ReadonlySet<string>;
+  toggleEggReveal: (id: string) => void;
+  setEggFound: (id: string, found: boolean) => void;
   reset: () => void;
   setTrophy: (id: string, value: boolean) => void;
   setValue: (requirement: Requirement, update: (value: number) => number) => void;
@@ -19,6 +23,7 @@ const Context = createContext<ContextValue | null>(null);
 
 export function AchievementProvider({ children }: { children: ReactNode }) {
   const [saved, setSaved] = useState<AchievementProgress | null>(null);
+  const [revealedEggs, setRevealedEggs] = useState<ReadonlySet<string>>(() => new Set());
   const [saveFailed, setSaveFailed] = useState(false);
   const changed = useRef(false);
 
@@ -95,14 +100,35 @@ export function AchievementProvider({ children }: { children: ReactNode }) {
     });
   }
 
+  function toggleEggReveal(id: string) {
+    if (!findEgg(id)) return;
+    setRevealedEggs((previous) => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function setEggFound(id: string, found: boolean) {
+    if (!isMarkableEggId(id)) return;
+    changed.current = true;
+    setSaved((previous) => {
+      if (!previous) return previous;
+      const current = previous.easterEggs ?? [];
+      if (current.includes(id) === found) return previous;
+      return { ...previous, easterEggs: found ? [...current, id] : current.filter((value) => value !== id) };
+    });
+  }
+
   function reset() {
     changed.current = true;
     setSaved((previous) => previous && { ...emptyAchievements });
   }
 
   return (
-    <Context.Provider value={{ ready: saved !== null, saved: saved ?? emptyAchievements, setTrophy, setValue, setMapItem, setMapCountMode, reset }}>
-      {saveFailed && <p role="status" className="bg-orange-300/10 px-4 py-2 text-sm text-orange-200">Não foi possível acessar o progresso de troféus e 100% no navegador.</p>}
+    <Context.Provider value={{ ready: saved !== null, saved: saved ?? emptyAchievements, setTrophy, setValue, setMapItem, setMapCountMode, revealedEggs, toggleEggReveal, setEggFound, reset }}>
+      {saveFailed && <p role="status" className="bg-orange-300/10 px-4 py-2 text-sm text-orange-200">Não foi possível acessar o progresso de troféus, metas e descobertas no navegador.</p>}
       {children}
     </Context.Provider>
   );

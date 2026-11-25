@@ -3,9 +3,12 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Focus, Gem, MapPin, Search } from "lucide-react";
+import { ArrowUpRight, Egg, Focus, Gem, MapPin, Search } from "lucide-react";
 import { useAchievements } from "@/achievements/context";
 import { requirements } from "@/achievements/completion";
+import { eggPointId, matchesEggFilters } from "@/easter-eggs/catalog";
+import { communityPointMapId, curatedMapPoints, currentPointId } from "@/easter-eggs/map";
+import { EasterEggDetails, EggFilters } from "@/components/easter-egg-details";
 import type { LatLngBoundsLiteral } from "leaflet";
 import { calibratePoster, posterDimensions, type Affine } from "@/map/calibration";
 import { useProgress } from "@/progress/progress-context";
@@ -131,10 +134,13 @@ function LocalPoster({ active, onFrame }: { active: boolean; onFrame: (frame: Po
 export function RealMap({ collectibles = false }: { collectibles?: boolean }) {
   const { points, error, loading, retry } = useMapCatalog();
   const { showSpoilers } = useProgress();
-  const { saved, ready, setMapItem } = useAchievements();
+  const { saved, ready, setMapItem, revealedEggs } = useAchievements();
   const [hiddenKinds, setHiddenKinds] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
+  const [eggCategory, setEggCategory] = useState("all");
+  const [eggStatus, setEggStatus] = useState("all");
+  const [onlyEggs, setOnlyEggs] = useState(false);
   const [selectedId, setSelectedId] = useState("");
   const [limit, setLimit] = useState(30);
   const [expanded, setExpanded] = useState(false);
@@ -143,19 +149,24 @@ export function RealMap({ collectibles = false }: { collectibles?: boolean }) {
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("ponto");
-    if (id) queueMicrotask(() => setSelectedId(id));
+    if (id) queueMicrotask(() => setSelectedId(currentPointId(id)));
   }, []);
 
-  const available = useMemo(() => points.filter((point) => (!collectibles || collectibleKinds.has(point.kind)) && (showSpoilers || !point.spoiler)), [points, collectibles, showSpoilers]);
+  const available = useMemo(() => {
+    if (collectibles) return points.filter((point) => collectibleKinds.has(point.kind) && (showSpoilers || !point.spoiler));
+    return curatedMapPoints(points, showSpoilers, revealedEggs).filter((point) => point.egg || showSpoilers || !point.spoiler);
+  }, [points, collectibles, showSpoilers, revealedEggs]);
   const counts = useMemo(() => {
     const count = new Map<string, number>();
     for (const { kind } of available) count.set(kind, (count.get(kind) ?? 0) + 1);
     return [...count.entries()].sort(([a], [b]) => categoryNames[a].localeCompare(categoryNames[b], "pt-BR"));
   }, [available]);
-  const found = useMemo(() => new Set(Object.entries(saved.items).flatMap(([requirement, ids]) => ids.filter((id) => mapItemsFor(requirement).includes(id)))), [saved.items]);
+  const found = useMemo(() => new Set(Object.entries(saved.items).flatMap(([requirement, ids]) => ids.filter((id) => mapItemsFor(requirement).includes(id))).concat((saved.easterEggs ?? []).map(eggPointId))), [saved.items, saved.easterEggs]);
   const filtered = useMemo(() => available.filter((point) => !hiddenKinds.includes(point.kind) && pointMatches(point, search) &&
-    (status === "all" || (point.track && (status === "found" ? found.has(point.id) : !found.has(point.id))))),
-  [available, hiddenKinds, search, status, found]);
+    (!onlyEggs || point.egg) &&
+    (!point.egg || matchesEggFilters(point.egg, eggCategory, eggStatus)) &&
+    (status === "all" || ((point.track || point.egg) && (status === "found" ? found.has(point.id) : !found.has(point.id))))),
+  [available, hiddenKinds, search, status, found, onlyEggs, eggCategory, eggStatus]);
   const selected = filtered.find(({ id }) => id === selectedId);
   const projected = useMemo(() => frame
     ? filtered.flatMap((point) => {
@@ -163,7 +174,11 @@ export function RealMap({ collectibles = false }: { collectibles?: boolean }) {
         return projectedPoint ? [projectedPoint] : [];
       }) : filtered, [filtered, frame]);
   const canvasSelected = projected.find(({ id }) => id === selectedId);
-  const details = selected && (
+  const details = selected?.egg ? <div className="space-y-2">
+    <EasterEggDetails egg={selected.egg} inMap showSpoilers={showSpoilers} />
+    {canvasSelected && <button className={button} type="button" onClick={() => requestFocus((value) => value + 1)}><Focus size={16} /> Centralizar ponto</button>}
+    <a className={button} href={pointSource(selected)}>Fonte da posição · {selected.sourceId}<ArrowUpRight size={15} /></a>
+  </div> : selected && (
     <section aria-labelledby="real-point-title" className="panel min-w-0 p-4">
       <h2 id="real-point-title" className="break-words text-lg font-semibold">{selected.name}</h2>
       <p className="text-sm text-zinc-300">{categoryNames[selected.kind]}{selected.area && ` · ${selected.area}`}{selected.subtype && ` · ${selected.subtype}`}</p>
@@ -199,9 +214,21 @@ export function RealMap({ collectibles = false }: { collectibles?: boolean }) {
           <label className="block text-sm" htmlFor="map-status">Estado</label>
           <select id="map-status" value={status} onChange={(event) => { setStatus(event.target.value); setLimit(30); }}
             className="mt-1 min-h-11 w-full rounded-lg border border-white/20 bg-[#101119] px-2">
-            <option value="all">Todos</option><option value="pending">Pendentes</option><option value="found">Concluídos</option>
+            <option value="all">Todos</option><option value="pending">Pendentes</option><option value="found">Encontrados ou concluídos</option>
           </select>
         </div>
+        {!collectibles && <details className="space-y-2 rounded-lg border border-amber-300/25 p-3">
+          <summary className="cursor-pointer text-sm font-semibold text-amber-200">Filtros de Easter Eggs</summary>
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input type="checkbox" className="size-5 accent-amber-300" checked={onlyEggs} onChange={(event) => {
+              setOnlyEggs(event.target.checked); setLimit(30);
+            }} /> Somente Easter Eggs
+          </label>
+          <EggFilters category={eggCategory} status={eggStatus} onCategory={(value) => { setEggCategory(value); setLimit(30); }}
+            onStatus={(value) => { setEggStatus(value); setLimit(30); }} />
+          <p className="text-xs text-zinc-400">Só entram no mapa os Easter Eggs com posição verificada. Use o filtro Estado para ver os encontrados ou pendentes.</p>
+          <Link href="/easter-eggs" className="inline-flex min-h-11 items-center text-sm text-amber-200 underline">Abrir galeria de Easter Eggs</Link>
+        </details>}
         <button type="button" className={button} aria-expanded={expanded} aria-controls="real-map-categories" onClick={() => setExpanded(!expanded)}>Categorias</button>
         <div id="real-map-categories" hidden={!expanded}>
           <div className="flex flex-wrap gap-2">
@@ -222,14 +249,17 @@ export function RealMap({ collectibles = false }: { collectibles?: boolean }) {
         <p role="status" className="text-sm text-zinc-300">{formatter.format(filtered.length)} {filtered.length === 1 ? "ponto visível" : "pontos visíveis"}</p>
         {filtered.length === 0 && <p className="text-sm text-zinc-400">Nenhum ponto com os filtros atuais.</p>}
         <ul aria-label="Pontos visíveis" className="max-h-[25rem] space-y-1 overflow-y-auto">
-          {filtered.slice(0, limit).map((point) => <li key={point.id} className="flex items-center gap-1">
+          {filtered.slice(0, limit).map((point) => {
+            const mapId = collectibles ? communityPointMapId(point) : undefined;
+            return <li key={point.id} className="flex items-center gap-1">
             <button type="button" aria-pressed={point.id === selectedId} onClick={() => setSelectedId(point.id)}
               className="flex min-h-11 flex-1 items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-white/10 aria-pressed:bg-pink-300/15">
-              {collectibleKinds.has(point.kind) ? <Gem size={15} className="shrink-0 text-pink-300" /> : <MapPin size={15} className="shrink-0 text-violet-300" />}
+              {point.egg ? <Egg size={15} className="shrink-0 text-amber-300" aria-hidden="true" /> : collectibleKinds.has(point.kind) ? <Gem size={15} className="shrink-0 text-pink-300" /> : <MapPin size={15} className="shrink-0 text-violet-300" />}
               <span className="min-w-0 break-words">{point.name}{found.has(point.id) && " ✓"}</span>
             </button>
-            {collectibles && <Link className={button} href={`/mapa?ponto=${encodeURIComponent(point.id)}`} aria-label={`Localizar ${point.name} no mapa`}><MapPin size={16} /></Link>}
-          </li>)}
+            {mapId && <Link className={button} href={`/mapa?ponto=${encodeURIComponent(mapId)}`} aria-label={`Localizar ${point.name} no mapa`}><MapPin size={16} /></Link>}
+          </li>;
+          })}
         </ul>
         {filtered.length > limit && <button className={button} type="button" onClick={() => setLimit((current) => current + 30)}>Mostrar mais</button>}
       </aside>

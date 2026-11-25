@@ -1,3 +1,4 @@
+import type { EasterEgg } from "@/easter-eggs/catalog";
 import eligible from "./eligible.json";
 
 export const mapRevision = "1a62727d4f4a44e2e3d6dfa62a0e2b80311e644a";
@@ -24,6 +25,7 @@ export interface RealPoint {
   requirement?: string;
   track?: string;
   evidence?: string;
+  egg?: EasterEgg;
 }
 
 export function pointSource(point: RealPoint) {
@@ -42,7 +44,7 @@ export const categoryNames: Readonly<Record<string, string>> = {
   knife: "Voos de faca", magazine: "Revistas", mural: "Murais", playlist: "Listas de músicas",
   range: "Estandes de tiro", towatm: "Caixas eletrônicos", bridge: "Passagens sob pontes", waink: "WAiNK",
   hunting: "Caça", other: "Outros pontos", meditation: "Meditações", streetart: "Arte de rua",
-  hotel: "Hotéis", nature: "Áreas naturais", flamingo: "Flamingos",
+  "easter-egg": "Easter Eggs", hotel: "Hotéis", nature: "Áreas naturais", flamingo: "Flamingos",
 };
 
 export const collectibleKinds = new Set(["card", "package", "bottle", "meteorite", "treasure", "magazine", "waink", "meditation", "flamingo", "streetart", "stunt", "bridge", "knife", "basejump", "smash", "hoop", "drone"]);

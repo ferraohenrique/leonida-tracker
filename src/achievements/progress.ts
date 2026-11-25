@@ -1,3 +1,4 @@
+import { isMarkableEggId } from "@/easter-eggs/catalog";
 import { mapItemsFor, mappedRequirementIds } from "@/map/real";
 import { requirements, type Requirement } from "./completion";
 import { trophies } from "./trophies";
@@ -8,6 +9,7 @@ export interface AchievementProgress {
   values: Record<string, number>;
   items: Record<string, string[]>;
   mapModes?: string[];
+  easterEggs?: string[];
 }
 
 export const emptyAchievements: AchievementProgress = { obtained: [], values: {}, items: {} };
@@ -90,6 +92,7 @@ export function parseAchievements(raw: string | null): AchievementProgress {
         : [],
       values,
       items,
+      ...(Array.isArray(record.easterEggs) && { easterEggs: [...new Set(record.easterEggs.filter((id) => typeof id === "string" && isMarkableEggId(id)))] }),
       ...(Array.isArray(record.mapModes) && { mapModes: [...new Set(record.mapModes.filter((id) => mappedRequirementIds.includes(id)))] }),
     };
   } catch {
