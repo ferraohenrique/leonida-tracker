@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { CRS, DomEvent, divIcon, type LatLngBoundsLiteral } from "leaflet";
 import { ImageOverlay, MapContainer, Marker, Popup, useMap, useMapEvents } from "react-leaflet";
 import { Check, Focus, Maximize, Minimize, Minus, Plus, X } from "lucide-react";
-import { categoryNames, groupPoints, mapToLeaflet, type RealPoint } from "@/map/real";
+import { groupPoints, mapToLeaflet, type RealPoint } from "@/map/real";
 import { categoryStyle } from "@/map/categories";
 import { clusterMembers } from "@/map/selection";
 import { posterClip } from "@/map/poster-viewport";
@@ -155,10 +155,10 @@ function Layers({ points, selected, focusRequest, selectionScope, found, onSelec
       const point = cell.find(({ id }) => id === selected?.id) ?? cell[0];
       const clustered = cell.length > 1;
       const completed = found.has(point.id);
-      const color = categoryStyle(point.kind).color;
+      const { color, label } = categoryStyle(point.kind);
       const mixed = new Set(cell.map(({ kind }) => categoryStyle(kind).label)).size > 1;
       return <MapPin key={clustered ? `cluster:${key}` : point.id} point={point} size={clustered ? 27 : 23}
-        label={clustered ? `Ver grupo de ${cell.length} pontos` : `${point.name} · ${categoryNames[point.kind]}${completed ? " · Encontrado" : ""}`}
+        label={clustered ? `Ver grupo de ${cell.length} pontos` : `${point.name} · ${label}${completed ? " · Encontrado" : ""}`}
         color={mixed ? "#CBD5E1" : color} count={clustered ? cell.length : undefined}
         selected={point.id === selected?.id} completed={completed} onClick={() => {
           if (!clustered) {

@@ -52,3 +52,13 @@ export function curatedPoints(points: RealPoint[]) {
   }
   return [...result, ...starts];
 }
+
+export function explorationPoints(points: RealPoint[]) {
+  return points.filter(({ kind, missionId }) => {
+    if (kind === "main-mission" || kind === "mission-task") return false;
+    if (kind === "optional-mission") {
+      return missionId === "gtavi-thrillbillies" || missionId === "gtavi-attend-eddie-acostas-party";
+    }
+    return true;
+  });
+}

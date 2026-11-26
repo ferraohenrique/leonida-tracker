@@ -113,3 +113,11 @@ A consulta a State of Leonida retornou HTTP 403. Nenhum recurso desse site entro
 ## Atualização 011.6
 
 A [auditoria individual de dados](MAP-DATA-AUDIT.md) substitui as contagens da Etapa 011.3 para missões e flamingos. São 37 missões com 38 vínculos e 54 posições reclassificadas como flamingos. O formato bruto dos pontos e a base cartográfica permanecem os mesmos.
+
+## Etapa 011.7 — Interface de exploração
+
+O menu agrupa tipos recolhíveis. Cada tipo tem uma seleção independente, ícone e cor próprios. O mapa abre com a base e zero camadas selecionadas. O painel móvel se abre sobre a carta. Selecionar um ponto ou ativar, combinar e limpar camadas preserva a vista. O agrupamento mantém a lista e o comando explícito de aproximação da Etapa 011.6.
+
+As contagens nas linhas consideram pontos posicionáveis na base e autorizados pelos controles de spoilers, antes da busca e dos filtros de conclusão. Ocultar encontrados preserva pontos informativos. Somente pendentes exige um ponto com marcação disponível. A localização de um ponto continua acessível por link direto enquanto a curadoria, a base e a preferência permitirem a exibição.
+
+A curadoria de exploração remove da interface os vínculos cartográficos de missões principais e tarefas comuns e mantém os registros auditados. Smash ’N’ Grabs, cestas de basquete e provas de drone agora pertencem a Atividades e desafios. O vínculo com metas de 100% e troféus aparece na ficha quando documentado. Nenhuma imagem individual autorizada foi incorporada. [Contagens, decisões e lacunas](MAP-DATA-AUDIT.md#etapa-0117--mapa-de-exploração)

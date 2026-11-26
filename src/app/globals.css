@@ -269,22 +269,39 @@ body {
 .cartography-nav { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0.8rem; border-right: 1px solid #ffffff15; background: #121620; }
 .cartography-nav-title { display: flex; align-items: center; justify-content: space-between; margin: 0.3rem 0.55rem 0.85rem; color: #b9bdca; font-size: 0.75rem; font-weight: 600; }
 .cartography-nav-close { display: none; }
-.cartography-nav-item, .cartography-nav-sub button {
+.cartography-layer-tools { display: grid; gap: 0.3rem; margin-bottom: 0.55rem; }
+.cartography-layer-status select {
+  width: 100%;
+  min-height: 2.2rem;
+  border: 1px solid #ffffff24;
+  border-radius: 0.45rem;
+  background: #171b29;
+  padding: 0 0.55rem;
+  color: #dddde7;
+  font-size: 0.8rem;
+}
+.cartography-layer-group { border-top: 1px solid #ffffff16; padding: 0.25rem 0; }
+.cartography-layer-heading, .cartography-nav-item {
   display: flex;
   width: 100%;
-  min-height: 2.35rem;
+  min-height: 2.25rem;
   align-items: center;
-  gap: 0.65rem;
-  border-radius: 0.45rem;
-  padding: 0.4rem 0.55rem;
-  color: #dddde7;
+  gap: 0.5rem;
+  border-radius: 0.4rem;
+  padding: 0.3rem 0.45rem;
   text-align: left;
-  font-size: 0.875rem;
+  font-size: 0.8rem;
 }
-.cartography-nav-item:hover, .cartography-nav-sub button:hover { background: #ffffff10; }
-.cartography-nav button[aria-current="true"] { background: #a7487429; color: #ffd4eb; }
-.cartography-nav-sub { margin: 0.15rem 0 0.45rem 1.05rem; border-left: 1px solid #ffffff20; padding-left: 0.5rem; }
-.cartography-nav-sub button { min-height: 2rem; font-size: 0.8rem; }
+.cartography-layer-heading { justify-content: space-between; color: #ebe3f5; font-weight: 650; }
+.cartography-layer-heading[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.cartography-nav-item { color: #dddde7; }
+.cartography-layer-group .cartography-nav-item { border-inline-start: 2px solid transparent; }
+.cartography-nav-item:hover, .cartography-layer-heading:hover { background: #ffffff10; }
+.cartography-nav-item[aria-pressed="true"] { border-inline-start-color: #f69cc6; background: #a748743b; color: #ffe5f1; }
+.cartography-layer-count { color: #bbc0d3; font-size: 0.72rem; font-variant-numeric: tabular-nums; }
+@media (pointer: coarse) {
+  .cartography-nav-item, .cartography-layer-heading, .cartography-layer-status select { min-height: 2.75rem; }
+}
 .cartography-viewport { position: relative; min-width: 0; min-height: 0; }
 .cartography-ocean, .cartography-ocean .leaflet-container { background: #01aac9; }
 .poster-cropped { clip-path: var(--poster-clip); }

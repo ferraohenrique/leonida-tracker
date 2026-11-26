@@ -235,3 +235,22 @@ Os flamingos estavam na revisão licenciada do Open GTA 6 Map com nomes explíci
 A auditoria encontrou posições coincidentes em cartas, fliperamas, provas de drone e missões. Coordenadas coincidentes são preservadas para identidades diferentes. Nenhum registro duplicado comprovado foi removido nesta etapa; a auditoria anterior de 1.169 redundâncias da importação continua documentada. Pontos coletivos e posições alternativas de missão permanecem visíveis na lista de agrupamento. A classificação de pontos aproximados e sem confirmação segue o feed ou o vínculo sustentado pelo guia, sem atribuir confirmação oficial.
 
 Entre os locais com divergências, o cabeçalho de Checking Out diz *Scarlet Motel*, enquanto a descrição e o catálogo chamam o mesmo imóvel de *Starlet Motel*. O vínculo usa a referência nominal confirmada pelo corpo da ficha. Em Backseat Pilot, o guia aponta Wild Hog Airfield no cabeçalho e usa Gellhorn Airfield no texto. O pino indica a torre como referência do aeródromo nomeado no cabeçalho. Onde a fonte só identifica um distrito ou uma sequência de áreas, como Tequesta Retreat para várias missões do Capítulo 5, os marcadores ficaram pendentes. A comparação final por categoria, nome normalizado e coordenada não encontrou registros idênticos a excluir.
+
+## Etapa 011.7 — Mapa de exploração
+
+A referência foi observada renderizada no desktop e no celular em 26/11/2026. Foram adotadas linhas compactas com ícone, seleção individual e contagem, grupos recolhíveis e painel de filtros sobre o mapa no celular. O Leonida Tracker usa seus próprios componentes, agrupamento, tema e catálogo. [GTABase, mapa de Smash ’N’ Grabs](https://www.gtabase.com/pt/gta-6/mapa/?feature=smash-n-grab)
+
+| Grupo | Posições do catálogo de exploração por tipo |
+| --- | --- |
+| Colecionáveis (941) | Cartas 446, Flamingos 54, Pacotes escondidos 86, Meteoritos 77, Tesouros 6, Revistas 92, Garrafas 6, Arte de rua 62, Murais 5, Meditações 9, WAiNK 98 |
+| Veículos e equipamentos (144) | Veículos especiais 108, Armas 36 |
+| Atividades e desafios (815) | Saltos acrobáticos 130, Passagens sob pontes 201, Voos de faca 40, Saltos BASE 32, Corridas 54, Fliperamas 51, Cofres 96, Smash ’N’ Grabs 33, Cestas de basquete 100, Provas de drone 42, Pesca 36 |
+| Exploração e segredos (27) | Encontros secundários 10, Eventos opcionais 2, Caça 9, Easter Eggs 5, Perdíveis 1 |
+
+São 1.927 posições antes de recortar pelo pôster ou aplicar filtros. Os 188 registros de missões e as 38 posições de referência continuam nos arquivos originais. A camada cartográfica usa 10 posições de encontros secundários, incluindo a alternativa de um encontro, e duas opcionais, **Thrillbillies** e **Attend Eddie Acosta’s Party**, cuja localização ajuda a encontrar o evento. A compra rotineira de arma permanece no guia. A meditação introdutória já tem marcador próprio em Perdíveis e continua usando o ID anterior. Missões principais e tarefas comuns saem da apresentação.
+
+### Lacunas em relação à referência
+
+- O GTABase lista 35 posições para Smash ’N’ Grabs e 88 na categoria Cocaine Flamingos. A base do Leonida Tracker contém 33 e 54 posições, respectivamente. A diferença numérica orienta a auditoria, sem identificar por si só quais registros faltam. Uma posição pode conter mais de um item. [GTABase, categorias e contagens do mapa](https://www.gtabase.com/pt/gta-6/mapa/?feature=smash-n-grab)
+- A referência oferece camadas específicas para caixas eletrônicos rebocáveis, operações ilegais, estandes de tiro, eventos aleatórios, paraquedismo, encontros de carros, quadrinhos, trocas de livros, equipamentos e armas únicas. Alguns tipos já têm dados brutos no feed aberto, como caixas eletrônicos, estandes, eventos e trocas de livros. As camadas aguardam conferência de procedência, relevância e identidade. Categorias de comércio e deslocamento geral ficaram fora da prioridade de exploração.
+- Encomendas de veículos, carros clássicos de Wyman, contêineres SCOOP e caixas de saque amarelas são candidatos à investigação com fonte reutilizável. O GTABase foi usado para identificar lacunas. Nenhum registro, marcador ou mídia dessa base foi importado.

@@ -130,3 +130,13 @@ Os tamanhos móveis foram emulados no Chromium com entrada por toque. Safari e i
 - No Chromium em 1440, 390 e 320 px, clicar em agrupamento e abrir cada opção preservou as coordenadas da vista e a escala. Recalibration e Home Sweet Home puderam ser abertas separadamente na mesma posição. O botão Voltar à lista restaurou os membros, e Aproximar região alterou o zoom apenas por solicitação explícita.
 - As contagens de missão exibiram 188 cadastradas, 37 com posição, 151 sem posição e 0 ou 37 visíveis conforme a preferência de spoilers, no grupo completo. A conclusão de Home Sweet Home no mapa persistiu e abriu marcada na ficha individual. O clique em marcador individual de Easter Egg manteve a vista.
 - As capturas de listas e marcadores foram conferidas em desktop e celular emulado. A tabela individual contém 188 IDs. A estatística de categorias distingue posições e itens rastreáveis. [Auditoria dos dados](MAP-DATA-AUDIT.md)
+
+## Etapa 011.7 — Mapa de exploração
+
+- Chromium com pôster e calibração locais, em 1440 × 900, 390 × 844 e 320 × 568. A abertura mostrou a imagem com zero marcadores. Navegação móvel com toque emulado e sem rolagem horizontal.
+- Seleção direta de Flamingos, Smash ’N’ Grabs e Veículos especiais. Conferidos 54, 33 e 108 pontos nas respectivas linhas. Ícones e cores distintos, seleção simultânea e limpeza sem mudança de vista.
+- Clique em agrupamento abriu a lista. Seleção da lista abriu a ficha, com fonte e relação com a meta, sem alterar a vista. A ficha permitiu marcar o ponto, voltar à lista e ocultar a marcação com **Ocultar encontrados**.
+- A mesma marcação permaneceu após recarregar e apareceu em Colecionáveis. O link legado para uma missão principal não ativou marcador. O link de Easter Egg permaneceu oculto enquanto spoilers estavam desligados e abriu a ficha quando autorizados.
+- O Chromium recebeu evento de rolagem com modificador equivalente à pinça do trackpad. A escala aumentou e permaneceu ao ativar uma camada. O teste de gesto físico depende do hardware.
+- Capturas locais em três tamanhos de tela, incluindo mapa limpo, camadas combinadas e ficha de ponto. Os arquivos de imagem e calibração do pôster estão ignorados pelo Git.
+- ESLint, 46 testes automatizados em 9 arquivos e build de produção passaram.

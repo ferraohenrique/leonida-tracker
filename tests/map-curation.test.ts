@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 import data from "../public/maps/locais.json";
 import { curatedMapPoints } from "@/easter-eggs/map";
-import { classifyPoint, curatedPoints, missionLocations } from "@/map/curation";
+import { classifyPoint, curatedPoints, explorationPoints, missionLocations } from "@/map/curation";
 import { findMission } from "@/missions/catalog";
-import { categoryStyle, kindsForSelection } from "@/map/categories";
+import { categoryStyle, layerGroups, toggleMapType } from "@/map/categories";
 import type { RealPoint } from "@/map/real";
 
 it("retira negócios genéricos e veículos comuns, preservando vínculos, IDs e pontes acrobáticas", () => {
@@ -24,12 +24,29 @@ it("retira negócios genéricos e veículos comuns, preservando vínculos, IDs e
 });
 
 
-it("abre limpo e limita a seleção à categoria ou à subcategoria ativa", () => {
-  expect(kindsForSelection(null)).toEqual([]);
-  expect(kindsForSelection("missions")).toEqual(["main-mission", "optional-mission", "side-mission", "mission-task"]);
-  expect(kindsForSelection("missions", "side-mission")).toEqual(["side-mission"]);
-  expect(kindsForSelection("weapons")).toEqual(["weapon"]);
-  expect(categoryStyle("main-mission").color).not.toBe(categoryStyle("side-mission").color);
+it("combina camadas específicas e permite desativá-las independentemente", () => {
+  const layers = toggleMapType(toggleMapType([], "flamingo"), "smash");
+  expect(layers).toEqual(["flamingo", "smash"]);
+  expect(toggleMapType(layers, "flamingo")).toEqual(["smash"]);
+  expect(layers).toEqual(["flamingo", "smash"]);
+  const styles = layerGroups.flatMap(({ kinds }) => [...kinds]).map(categoryStyle);
+  expect(new Set(styles.map(({ color }) => color)).size).toBe(styles.length);
+  expect(new Set(styles.map(({ icon }) => icon)).size).toBe(styles.length);
+});
+
+it("oculta a campanha na exploração sem alterar as localizações auditadas", () => {
+  const curated = curatedPoints(curatedMapPoints(data as RealPoint[], true, new Set()));
+  const visible = explorationPoints(curated);
+  expect(visible).toHaveLength(1927);
+  expect(visible.some(({ kind }) => kind === "main-mission" || kind === "mission-task")).toBe(false);
+  expect(visible.filter(({ kind }) => kind === "side-mission")).toHaveLength(10);
+  expect(visible.filter(({ kind }) => kind === "optional-mission").map(({ missionId }) => missionId))
+    .toEqual(["gtavi-thrillbillies", "gtavi-attend-eddie-acostas-party"]);
+  expect(visible.filter(({ kind }) => kind === "flamingo")).toHaveLength(54);
+  expect(visible.filter(({ kind }) => kind === "smash")).toHaveLength(33);
+  expect(visible.filter(({ kind }) => kind === "vehicle")).toHaveLength(108);
+  expect(new Set(visible.map(({ id }) => id)).size).toBe(visible.length);
+  expect(curated.filter(({ missionId }) => missionId)).toHaveLength(missionLocations.length);
 });
 
 it("reclassifica flamingos sem trocar IDs, progresso ou contagens de 100%", () => {

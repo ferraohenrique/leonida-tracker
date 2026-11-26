@@ -32,7 +32,7 @@ Inclui a primeira versão de desenvolvimento e os requisitos abaixo. O mapa inte
 
 | Requisito | Critério de aceite |
 | --- | --- |
-| Mapa interativo e filtros | Permite navegar pelo mapa, selecionar pontos e filtrar por tipo de conteúdo. Usa base cartográfica própria ou autorizada. |
+| Mapa interativo e filtros | Complementa o mapa do jogo com camadas independentes de exploração, principalmente colecionáveis, veículos especiais, equipamentos, atividades, segredos e encontros relevantes. Abre sem camadas ativas, preserva zoom e posição ao filtrar e distingue posições de metas. Usa base própria ou autorizada. |
 | Missões principais e secundárias | Lista as missões verificadas e permite acompanhar sua conclusão. |
 | Guia da campanha | Organiza as missões de acordo com os capítulos ou etapas confirmados da campanha. |
 | Conteúdos perdíveis | Identifica itens verificados e informa as condições em que podem ser perdidos, respeitando a preferência de spoilers. |
@@ -50,3 +50,5 @@ A galeria de Easter Eggs distingue descobertas documentadas, relatos e teorias. 
 ## Dados e conteúdo
 
 Registre as fontes das informações reais e a autorização de uso dos recursos externos. Use identificadores estáveis para associar entradas às marcações do jogador. A inclusão de dados reais depende de verificação. A primeira versão pode ser validada com exemplos fictícios. A publicação do MVP depende da verificação dos dados que sustentam seus guias, mapa e indicadores.
+
+Missões principais e tarefas comuns da campanha ficam no catálogo e nos guias. Relações entre pontos, troféus e requisitos ficam nas fichas e no progresso correspondente.

@@ -20,3 +20,5 @@ O Leonida Tracker é um projeto de aprendizado e portfólio. O responsável conh
 Mantenha a distinção entre a primeira versão de desenvolvimento e o MVP publicável. O mapa interativo e o guia de platina são requisitos essenciais do MVP publicável.
 
 Consulte o [PRD](docs/PRD.md) para requisitos e o [roteiro](docs/ROADMAP.md) para a sequência das etapas. Mantenha o design responsivo e a identidade visual prevista para o projeto. Use a stack planejada conforme a necessidade de cada etapa.
+
+Use o mapa como ferramenta de exploração. Mantenha camadas específicas ativadas sob demanda e retire missões principais e tarefas comuns da apresentação cartográfica sem apagar IDs, fontes ou coordenadas. Conte posições separadamente de itens únicos e metas. Referências visuais exigem autorização independente para reutilização de dados ou imagens.

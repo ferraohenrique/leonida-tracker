@@ -109,8 +109,8 @@ Execute `npm run dev -- --hostname 0.0.0.0` para permitir conexões de outro dis
 
 ### Navegar no mapa
 
-O mapa tem uma interface própria. Cada nova abertura começa em **Mapa limpo**. Use a navegação à esquerda para abrir uma categoria ou uma subcategoria. No celular, abra o botão **Categorias** sobre o mapa. Um link direto abre temporariamente a categoria e os detalhes do ponto, conforme a preferência de spoilers.
+O mapa abre com a base cartográfica e nenhuma camada ativa. Use o menu à esquerda para combinar tipos específicos, como **Flamingos**, **Smash ’N’ Grabs** e **Veículos especiais**. No celular, abra **Categorias** sobre o mapa. **Limpar mapa** desativa as camadas e restaura os filtros sem alterar a vista. Também é possível ocultar encontrados ou mostrar só pendentes. Links diretos para pontos disponíveis ativam a camada correspondente, respeitando a preferência de spoilers.
 
-Use os botões de zoom, a roda sobre o mapa, a rolagem do trackpad ou a pinça em telas de toque. A seleção mantém a escala. Um agrupamento abre a lista de pontos em qualquer zoom. **Aproximar região** e **Centralizar ponto** alteram a vista somente quando acionados. A busca fica sobre o mapa. O filtro de conclusão, a importação manual e os créditos ficam em **Opções do mapa**. [Curadoria e cobertura](docs/MAP-AUDIT.md#etapa-0113--curadoria-da-interface-principal)
+Use os botões de zoom, a roda sobre o mapa, a rolagem do trackpad ou a pinça em telas de toque. A seleção mantém a escala. Um agrupamento abre a lista de pontos em qualquer zoom. **Aproximar região** e **Centralizar ponto** alteram a vista quando acionados. A importação manual e os créditos ficam em **Opções do mapa**.
 
-Em **Missões** no mapa, confira os totais por ID do catálogo. Uma missão pode ter locais alternativos sem aumentar a contagem. [Auditoria individual e fontes](docs/MAP-DATA-AUDIT.md)
+O mapa prioriza exploração. O catálogo de missões e seu progresso continuam em **Missões** e **Guia da campanha**. A contagem no menu descreve posições cadastradas na base em uso e considera a preferência de spoilers. Um ponto pode conter mais de um item ou se relacionar a várias metas. [Curadoria, fontes e cobertura](docs/MAP-DATA-AUDIT.md#etapa-0117--mapa-de-exploração)
